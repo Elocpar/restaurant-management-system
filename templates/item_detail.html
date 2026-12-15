@@ -1,0 +1,309 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.name }} - Class 520{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-0 p-4">
+
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h2 class="fw-bold">{{ item.name }}</h2>
+                    <p class="text-muted">{{ item.description }}</p>
+                </div>
+                <a href="{{ url_for('order') }}" class="btn btn-outline-secondary btn-sm">✕ Close</a>
+            </div>
+
+            <form method="POST" action="{{ url_for('add_custom_to_cart') }}">
+            <input type="hidden" name="edit_index" value="{{ request.args.get('edit_index', '') }}">
+            <input type="hidden" name="item_name" value="{{ item.name }}">
+            <input type="hidden" name="base_price" value="{{ item.price }}">
+            <input type="hidden" name="item_id" value="{{ item.id }}">
+            <input type="hidden" name="item_category" value="{{ item.category }}">
+
+                {% if item.category == 'ice_cream' %}
+
+                    <!-- WAFFLE BOWL -->
+                    {% if waffle_bowl %}
+                    <div class="mb-4">
+                        <h3 class="fw-bold border-bottom pb-2 fs-6">Waffle Bowl</h3>
+                        <ul class="list-group list-group-flush mt-2">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="waffle_bowl" value="Waffle Bowl" id="waffle-bowl"
+                                        {% if existing and existing.waffle_bowl %}checked{% endif %}>
+                                    <label class="form-check-label" for="waffle-bowl">Waffle Bowl</label>
+                                </div>
+                                <span class="text-success small">+${{ "%.2f"|format(waffle_bowl.price) }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- FREE TOPPINGS -->
+                    <div class="mb-4">
+                        <h3 class="fw-bold border-bottom pb-2 fs-6">
+                            Ice Cream Toppings <span class="text-muted small fw-normal">(Up to 3)</span>
+                        </h3>
+                        <p class="text-danger small mb-2 d-none" id="topping-limit-msg">Maximum of 3 toppings reached.</p>
+
+                        {% set subsections = {
+                            'Candy':         ["M&M's", 'Gummy Bear', 'Fruity Pebbles', 'Rainbow Sprinkles', 'Chocolate Sprinkles', 'Strawberry Pop', 'Mango Pop'],
+                            'Cookie/ Wafer': ['Chips Ahoy', 'Nilla Cookie', 'Oreos', 'Pocky', 'Graham Cracker', 'Peanut Butter Cookie', 'Wafer', 'Crushed Cone', 'Pirouline Wafer Stick'],
+                            'Fruit':         ['Lychee Jelly', 'Lychee', 'Pineapple', 'Mango', 'Banana', 'Cherries', 'Strawberry in Syrup', 'Fresh Strawberry'],
+                            'Other':         ['Toasted Marshmallow', 'Mini Marshmallows', 'Honey Roasted Peanuts', 'Coconut Flakes', 'Chocolate Chips', 'Red Bean']
+                        } %}
+
+                        {% for section_name, section_items in subsections.items() %}
+                        {% set ns_toppings = namespace(found=[]) %}
+                        {% for topping in toppings_free %}
+                            {% if topping.name in section_items %}
+                                {% set ns_toppings.found = ns_toppings.found + [topping] %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if ns_toppings.found %}
+                        <p class="fw-semibold text-secondary small mb-1 mt-3">{{ section_name }}</p>
+                        <ul class="list-group list-group-flush">
+                            {% for topping in ns_toppings.found %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="form-check">
+                                    <input class="form-check-input topping-checkbox" type="checkbox"
+                                           name="toppings" value="{{ topping.name }}"
+                                           id="topping-{{ loop.index }}-{{ section_name|replace(' ','') }}"
+                                           {% if existing and topping.name in (existing.toppings or []) %}checked{% endif %}>
+                                    <label class="form-check-label"
+                                           for="topping-{{ loop.index }}-{{ section_name|replace(' ','') }}">
+                                        {{ topping.name }}
+                                    </label>
+                                </div>
+                                <span class="text-success small">FREE</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- DRIZZLES -->
+                    <div class="mb-4">
+                        <h3 class="fw-bold border-bottom pb-2 fs-6">
+                            Ice Cream Drizzle <span class="text-muted small fw-normal">(Up to 1)</span>
+                        </h3>
+                        <ul class="list-group list-group-flush mt-2">
+                            <!-- "None" option so the user can deselect -->
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="drizzle"
+                                           value="" id="drizzle-none"
+                                           {% if not existing or not existing.drizzle %}checked{% endif %}>
+                                    <label class="form-check-label text-muted" for="drizzle-none">No drizzle</label>
+                                </div>
+                            </li>
+                            {% for drizzle in drizzles %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="drizzle"
+                                           value="{{ drizzle.name }}" id="drizzle-{{ loop.index }}"
+                                           {% if existing and existing.drizzle == drizzle.name %}checked{% endif %}>
+                                    <label class="form-check-label" for="drizzle-{{ loop.index }}">
+                                        {{ drizzle.name }}
+                                    </label>
+                                </div>
+                                <span class="text-success small">FREE</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- PAID TOPPINGS -->
+                    <div class="mb-4">
+                        <h3 class="fw-bold border-bottom pb-2 fs-6">
+                            Extra Toppings <span class="text-muted small fw-normal">(+$0.75 each)</span>
+                        </h3>
+                        <p class="text-danger small mb-2 d-none" id="extra-topping-limit-msg">Maximum of 3 extra toppings reached.</p>
+
+                        {% set extra_subsections = {
+                            'Candy':         ["M&M's", 'Gummy Bear', 'Fruity Pebbles', 'Rainbow Sprinkles', 'Chocolate Sprinkles', 'Strawberry Pop', 'Mango Pop'],
+                            'Cookie/ Wafer': ['Chips Ahoy', 'Nilla Cookie', 'Oreos', 'Pocky', 'Graham Cracker', 'Peanut Butter Cookie', 'Wafer', 'Crushed Cone', 'Pirouline Wafer Stick'],
+                            'Fruit':         ['Lychee Jelly', 'Lychee', 'Pineapple', 'Mango', 'Banana', 'Cherries', 'Strawberry in Syrup', 'Fresh Strawberry'],
+                            'Other':         ['Toasted Marshmallow', 'Mini Marshmallows', 'Honey Roasted Peanuts', 'Coconut Flakes', 'Chocolate Chips', 'Red Bean']
+                        } %}
+
+                        {% for section_name, section_items in extra_subsections.items() %}
+                        {% set ns_extra = namespace(found=[]) %}
+                        {% for topping in toppings_paid %}
+                            {% if topping.name in section_items %}
+                                {% set ns_extra.found = ns_extra.found + [topping] %}
+                            {% endif %}
+                        {% endfor %}
+                        {% if ns_extra.found %}
+                        <p class="fw-semibold text-secondary small mb-1 mt-3">{{ section_name }}</p>
+                        <ul class="list-group list-group-flush">
+                            {% for topping in ns_extra.found %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="form-check">
+                                    <input class="form-check-input extra-topping-checkbox" type="checkbox"
+                                           name="extra_toppings" value="{{ topping.name }}"
+                                           id="extra-{{ loop.index }}-{{ section_name|replace(' ','') }}"
+                                           {% if existing and topping.name in (existing.extra_toppings or []) %}checked{% endif %}>
+                                    <label class="form-check-label"
+                                           for="extra-{{ loop.index }}-{{ section_name|replace(' ','') }}">
+                                        {{ topping.name }}
+                                    </label>
+                                </div>
+                                <span class="text-success small">+${{ "%.2f"|format(topping.price) }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <!-- SPLIT -->
+                    {% if split %}
+                    <div class="mb-4">
+                        <h3 class="fw-bold border-bottom pb-2 fs-6">Split Between Two Cups</h3>
+                        <ul class="list-group list-group-flush mt-2">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="split"
+                                           value="Split between two cups" id="split"
+                                           {% if existing and existing.split %}checked{% endif %}>
+                                    <label class="form-check-label" for="split">Split between two cups</label>
+                                </div>
+                                <span class="text-success small">+${{ "%.2f"|format(split.price) }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    {% endif %}
+
+                    <!-- SPECIAL INSTRUCTIONS -->
+                    <div class="mb-4">
+                        <h3 class="fw-bold border-bottom pb-2 fs-6">Special Instructions</h3>
+                        <textarea class="form-control mt-2" name="special_instructions" rows="3"
+                                  placeholder="Any special requests?">{{ existing.special_instructions if existing and existing.special_instructions else '' }}</textarea>
+                    </div>
+
+                {% endif %}
+
+                {% if item.category == 'drink' or item.category == 'milk_tea' %}
+
+                <div class="mb-4">
+                    <h3 class="fw-bold border-bottom pb-2 fs-6">Ice Level</h3>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="ice_level" value="No Ice" required
+                               {% if existing and 'No Ice' in (existing.name or '') %}checked{% endif %}>
+                        <label class="form-check-label">No Ice</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="ice_level" value="Light Ice"
+                               {% if existing and 'Light Ice' in (existing.name or '') %}checked{% endif %}>
+                        <label class="form-check-label">Light Ice</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="ice_level" value="Regular Ice"
+                               {% if existing and 'Regular Ice' in (existing.name or '') %}checked{% endif %}>
+                        <label class="form-check-label">Regular Ice</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="fw-bold border-bottom pb-2 fs-6">Pearls</h3>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="pearls" value="No Pearls" required
+                               {% if not existing or 'Yes, with Pearls' not in (existing.name or '') %}checked{% endif %}>
+                        <label class="form-check-label">No Pearls</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="pearls" value="Yes, with Pearls"
+                               {% if existing and 'Yes, with Pearls' in (existing.name or '') %}checked{% endif %}>
+                        <label class="form-check-label">Yes, with Pearls (+$0.50)</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <h3 class="fw-bold border-bottom pb-2 fs-6">Drink Toppings</h3>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="drink_toppings" value="Red bean"
+                               {% if existing and 'Red bean' in (existing.drink_toppings or []) %}checked{% endif %}>
+                        <label class="form-check-label">Red bean (+$0.75)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="drink_toppings" value="Lychee jelly"
+                               {% if existing and 'Lychee jelly' in (existing.drink_toppings or []) %}checked{% endif %}>
+                        <label class="form-check-label">Lychee jelly (+$0.75)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="drink_toppings" value="Mango pop"
+                               {% if existing and 'Mango pop' in (existing.drink_toppings or []) %}checked{% endif %}>
+                        <label class="form-check-label">Mango pop (+$0.75)</label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="drink_toppings" value="Strawberry popping"
+                               {% if existing and 'Strawberry popping' in (existing.drink_toppings or []) %}checked{% endif %}>
+                        <label class="form-check-label">Strawberry popping (+$0.50)</label>
+                    </div>
+                </div>
+
+                {% endif %}
+
+                <div class="border-top pt-3 d-flex justify-content-between align-items-center">
+                    <h4 class="fw-bold">Price: <span id="price-display">${{ "%.2f"|format(item.price) }}</span></h4>
+                    <button type="submit" class="btn btn-danger btn-lg px-5">Add to Cart</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const basePrice = {{ item.price }};
+
+    // --- Topping limit enforcement ---
+    function enforceToppingLimit(checkboxClass, msgId, max) {
+        const checkboxes = document.querySelectorAll('.' + checkboxClass);
+        const msg = document.getElementById(msgId);
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+                const checked = document.querySelectorAll('.' + checkboxClass + ':checked');
+                if (checked.length >= max) {
+                    msg.classList.remove('d-none');
+                    checkboxes.forEach(c => {
+                        if (!c.checked) c.disabled = true;
+                    });
+                } else {
+                    msg.classList.add('d-none');
+                    checkboxes.forEach(c => c.disabled = false);
+                }
+                updatePrice();
+            });
+        });
+    }
+
+    enforceToppingLimit('topping-checkbox', 'topping-limit-msg', 3);
+    enforceToppingLimit('extra-topping-checkbox', 'extra-topping-limit-msg', 3);
+
+    // --- Price calculator ---
+    function updatePrice() {
+        let total = basePrice;
+
+        const waffleBowl = document.getElementById('waffle-bowl');
+        if (waffleBowl && waffleBowl.checked) total += 0.85;
+
+        const split = document.getElementById('split');
+        if (split && split.checked) total += 0.50;
+
+        const extraToppings = document.querySelectorAll('.extra-topping-checkbox:checked');
+        total += extraToppings.length * 0.75;
+
+        const pearls = document.querySelector('input[name="pearls"]:checked');
+        if (pearls && pearls.value === 'Yes, with Pearls') total += 0.50;
+
+        document.getElementById('price-display').textContent = '$' + total.toFixed(2);
+    }
+
+    document.addEventListener('change', updatePrice);
+</script>
+
+{% endblock %}

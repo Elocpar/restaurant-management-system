@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Assistant - Class 520{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center fw-bold">
+                    <span>Class 520 AI Assistant</span>
+                    <a href="{{ url_for('dashboard') }}" class="btn-close btn-close-white" aria-label="Close" title="Exit Chat"></a>
+                </div>
+
+                <div id="chat-history" class="card-body overflow-auto" style="height: 400px; background-color: #f8f9fa;">
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">Assistant</span>
+                        <div class="p-2 bg-white border rounded shadow-sm d-inline-block">
+                            Hello! I am your Class 520 Assistant. How can I help you with system navigation or inventory today?
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer bg-white border-top-0">
+                    <div class="input-group">
+                        <input type="text" id="user-input" class="form-control" placeholder="Ask about system navigation or inventory...">
+                        <button class="btn btn-primary" id="send-btn">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('send-btn').addEventListener('click', function() {
+        const input = document.getElementById('user-input');
+        const history = document.getElementById('chat-history');
+        const message = input.value.trim();
+
+        if (message === "") return;
+
+        // 1. Add User Message to UI
+        const userDiv = document.createElement('div');
+        userDiv.className = "mb-3 text-end";
+        userDiv.innerHTML = `<span class="badge bg-primary">You</span><br>
+                             <div class="p-2 bg-primary text-white rounded shadow-sm d-inline-block">${message}</div>`;
+        history.appendChild(userDiv);
+        input.value = "";
+
+        // 2. Send to app.py /chatbot route using POST [cite: 264]
+        fetch('/chatbot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            // 3. Add Bot Response to UI
+            const botDiv = document.createElement('div');
+            botDiv.className = "mb-3";
+            botDiv.innerHTML = `<span class="badge bg-secondary">Assistant</span><br>
+                                <div class="p-2 bg-white border rounded shadow-sm d-inline-block">${data.response}</div>`;
+            history.appendChild(botDiv);
+            history.scrollTop = history.scrollHeight; // Auto-scroll
+        });
+    });
+
+    document.getElementById('user-input').addEventListener('keypress', function (e) {
+        if (e.key === 'Enter') document.getElementById('send-btn').click();
+    });
+</script>
+{% endblock %}

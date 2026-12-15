@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Add Recipe{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 700px;">
+    <h2 class="fw-bold mb-4">Add New Recipe</h2>
+
+    <form method="POST" action="{{ url_for('add_recipe') }}" class="card shadow-sm p-4">
+
+        <div class="mb-3">
+            <label for="recipe_name" class="form-label fw-bold">Recipe Name</label>
+            <input type="text" class="form-control" id="recipe_name" name="recipe_name" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="time_to_make" class="form-label fw-bold">Time to Make (minutes)</label>
+            <input type="number" class="form-control" id="time_to_make" name="time_to_make" min="1" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="cost" class="form-label fw-bold">Cost of Finished Product ($)</label>
+            <input type="number" step="0.01" class="form-control" id="cost" name="cost" min="0" required>
+        </div>
+
+        <hr>
+        <h5 class="fw-bold mb-3">Ingredients</h5>
+        <small class="text-muted d-block mb-3">Only ingredients currently in stock are shown.</small>
+
+        <div id="ingredients-list">
+            <div class="row g-2 mb-2 align-items-center">
+                <div class="col-md-6">
+                    <select name="ingredient_name" class="form-select">
+                        <option value="" disabled selected>Select ingredient</option>
+                        {% for ingredient in ingredients %}
+                        <option value="{{ ingredient.ingredient_name }}">
+                            {{ ingredient.ingredient_name }} ({{ ingredient.quantity }} {{ ingredient.unit }} available — {{ ingredient.branch_rel.branch_name }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-5">
+                    <input type="text" name="ingredient_quantity" class="form-control" placeholder="e.g. 2 cups">
+                </div>
+                <div class="col-md-1 text-center">
+                    <button type="button" class="btn btn-outline-danger btn-sm remove-row">✕</button>
+                </div>
+            </div>
+        </div>
+
+        <button type="button" class="btn btn-outline-secondary btn-sm mt-1 mb-3" id="add-ingredient-btn">+ Add Ingredient</button>
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-success">Save Recipe</button>
+            <a href="{{ url_for('recipes') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+<!-- Hidden template row for JS cloning -->
+<template id="ingredient-row-template">
+    <div class="row g-2 mb-2 align-items-center">
+        <div class="col-md-6">
+            <select name="ingredient_name" class="form-select">
+                <option value="" disabled selected>Select ingredient</option>
+                {% for ingredient in ingredients %}
+                <option value="{{ ingredient.ingredient_name }}">
+                    {{ ingredient.ingredient_name }} ({{ ingredient.quantity }} {{ ingredient.unit }} available — {{ ingredient.branch_rel.branch_name }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-5">
+            <input type="text" name="ingredient_quantity" class="form-control" placeholder="e.g. 2 cups">
+        </div>
+        <div class="col-md-1 text-center">
+            <button type="button" class="btn btn-outline-danger btn-sm remove-row">✕</button>
+        </div>
+    </div>
+</template>
+
+<script>
+    document.getElementById('add-ingredient-btn').addEventListener('click', function() {
+        const template = document.getElementById('ingredient-row-template');
+        const clone = template.content.cloneNode(true);
+        document.getElementById('ingredients-list').appendChild(clone);
+    });
+
+    document.getElementById('ingredients-list').addEventListener('click', function(e) {
+        if (e.target.classList.contains('remove-row')) {
+            const row = e.target.closest('.row');
+            if (document.querySelectorAll('#ingredients-list .row').length > 1) {
+                row.remove();
+            }
+        }
+    });
+</script>
+
+{% endblock %}

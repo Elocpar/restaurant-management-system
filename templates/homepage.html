@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Class 520{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-5 rounded-3 shadow-lg position-relative"
+     style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)),
+            url('{{ url_for('static', filename='images/LOGO_520.png') }}');
+            background-size: contain;
+            background-position: center;
+            min-height: 400px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;">
+    <div class="container py-5 text-center">
+        <h1 class="display-3 fw-bold mt-4">Crafting Joy, One Roll at a Time</h1>
+        <p class="fs-4 mb-4">Experience the authentic art of Thai Rolled Ice Cream.</p>
+        <a href="{{ url_for('order') }}" class="btn btn-primary btn-lg px-5 py-3 shadow-sm fw-bold">Order Online Now</a>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="p-4 card h-100 border-0 shadow-sm">
+                <h2 class="fw-bold text-primary">Quality Ingredients</h2>
+                <p class="text-muted small mb-0">We use only the freshest fruits and premium dairy for every roll.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 card h-100 border-0 shadow-sm">
+                <h2 class="fw-bold text-primary">Made to Order</h2>
+                <p class="text-muted small mb-0">Watch the magic happen as we hand-roll your dessert right in front of you.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-4 card h-100 border-0 shadow-sm">
+                <h2 class="fw-bold text-primary">Local Favorites</h2>
+                <p class="text-muted small mb-0">Proudly serving the College Park and Rockville communities.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<section style="background-color: #2E7D32; width: 100%;">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-md-6" style="margin-left: -75px;">
+                <img src="{{ url_for('static', filename='images/ice_with_logo.png') }}"
+                    alt="Class 520 Thai Rolled Ice Cream"
+                    class="img-fluid">
+            </div>
+            <div class="col-md-6" style="margin-left: 75px;">
+                <h2 class="fw-bold mb-3">Welcome To Class 520</h2>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+                    <div style="height: 2px; flex: 1; background-color: #66BB6A;"></div>
+                    <span style="color: #A5D6A7; font-size: 1.1rem;">✦</span>
+                    <div style="height: 2px; flex: 1; background-color: #66BB6A;"></div>
+                </div>
+                <p style="color: #E8F5E9;">
+                    Class 520 is the very first Thai-inspired ice cream establishment opening in the state of Maryland.
+                    We are open. Handcrafted rolls made with no preservatives or stabilizers, so you know it's fresh.
+                </p>
+                <p style="color: #E8F5E9;">
+                    Thai-inspired ice cream has flourished in NYC, and it's time to bring it
+                    down to Maryland.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<div style="background-color: #FFF8E7; width: 100%; margin-bottom: 0; padding-bottom: 30px !important; display: flex; align-items: center;">
+    <div class="container pt-5 pb-0" style="padding-bottom: 0 !important;">
+        <div class="row rounded-4 px-4 pt-4 pb-0">
+            <div class="col-md-6">
+                <h3 class="fw-bold mb-3" style="color: #2E7D32;">Visit Our Locations</h3>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;">
+                    <div style="height: 2px; width: 130px; background-color: #66BB6A;"></div>
+                    <span style="color: #66BB6A; font-size: 0.9rem;">✦</span>
+                    <div style="height: 2px; width: 130px; background-color: #66BB6A;"></div>
+                </div>
+                <p class="mb-1 text-muted"><strong>College Park:</strong> 1:00 PM - 9:00 PM</p>
+                <p class="text-muted"><strong>Rockville:</strong> 12:00 PM - 9:00 PM</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <h3 class="fw-bold mb-3" style="color: #2E7D32;">Get In Touch</h3>
+                <div style="display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-bottom: 1rem;">
+                    <div style="height: 2px; width: 80px; background-color: #66BB6A;"></div>
+                    <span style="color: #66BB6A; font-size: 0.9rem;">✦</span>
+                    <div style="height: 2px; width: 80px; background-color: #66BB6A;"></div>
+                </div>
+                <p class="mb-1 text-muted">Email: info@class520.com</p>
+                <p class="text-muted">Phone: (301) 555-0123</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

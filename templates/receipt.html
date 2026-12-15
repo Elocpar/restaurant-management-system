@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Order Receipt - Class 520{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow border-0 p-5 mt-4">
+            
+            <div class="text-center mb-4">
+                <img src="{{ url_for('static', filename='images/LOGO_520.png') }}" alt="Logo" style="width: 100px;">
+                <h2 class="fw-bold mt-3">Thank You!</h2>
+                <p class="text-muted">Order #{{ order_id }}</p>
+            </div>
+
+            <hr>
+
+            <div class="row mb-4">
+                <div class="col-6">
+                    <p class="mb-0 small text-muted text-uppercase fw-bold">Customer</p>
+                    <p>{{ checkout_info.get('customer_name', 'Guest') }}</p>
+                </div>
+                <div class="col-6 text-end">
+                    <p class="mb-0 small text-muted text-uppercase fw-bold">Pickup Location</p>
+                    <p>{{ location }}</p>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-borderless">
+                    <tbody>
+                        {% for item in cart %}
+                        <tr>
+                            <td>{{ item.name }}</td>
+                            <td class="text-end">${{ "%.2f"|format(item.price|float) }}</td>
+                        </tr>
+                        {% endfor %}
+                        
+                        <tr class="border-top">
+                            <td class="pt-3 text-muted">Subtotal</td>
+                            <td class="pt-3 text-end">${{ "%.2f"|format(subtotal|float) }}</td>
+                        </tr>
+                        <tr>
+                            <td class="text-muted">Maryland Sales Tax (6%)</td>
+                            <td class="text-end">${{ "%.2f"|format(tax|float) }}</td>
+                        </tr>
+                        <tr class="fw-bold fs-3 text-success">
+                            <td class="pt-3">Total Paid</td>
+                            <td class="pt-3 text-end">${{ "%.2f"|format(total|float) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-grid mt-4">
+                {% if session.get('role') == 'owner' %}
+                <a href="{{ url_for('receipts') }}" class="btn btn-outline-primary">Return</a>
+                {% elif session.get('role') %}
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary">Return to Dashboard</a>
+                {% else %}
+                <a href="{{ url_for('homepage') }}" class="btn btn-outline-primary">Return to Home</a>
+                {% endif %}
+            </div>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

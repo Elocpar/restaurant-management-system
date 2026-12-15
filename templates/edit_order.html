@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Order{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <h2 class="page-title">Edit Order #{{ order.id }}</h2>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <p><strong>Customer:</strong> {{ order.customer_name }}</p>
+        <p><strong>Branch:</strong> {{ order.branch_rel.branch_name if order.branch_rel else 'N/A' }}</p>
+        <p><strong>Placed:</strong> {{ order.order_time.strftime('%m/%d/%Y %I:%M %p') if order.order_time else 'N/A' }}</p>
+        <p><strong>Total:</strong> ${{ "%.2f"|format(order.total_price) }}</p>
+        <p><strong>Pickup Time:</strong> {{ order.fulfillment_time.strftime('%m/%d/%Y %I:%M %p') if order.fulfillment_time else '—' }}</p>
+        <p><strong>Order Notes:</strong> {{ order.order_notes if order.order_notes else '—' }}</p>
+    </div>
+
+    <div class="card shadow-sm p-4 mb-4">
+        <h2 class="fw-bold border-bottom pb-2 mb-3 fs-5">Order Items</h2>
+        {% if parsed_items %}
+            <ul class="list-group list-group-flush">
+                {% for item in parsed_items %}
+                <li class="list-group-item px-0">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-bold small">{{ item.quantity }}x {{ item.item_name }}</span>
+                        <span class="small">${{ "%.2f"|format(item.unit_price * item.quantity) }}</span>
+                    </div>
+                    {% if item.customizations %}
+                        {% if item.customizations.toppings and item.customizations.toppings | length > 0 %}
+                            <small class="text-muted d-block">Toppings: {{ item.customizations.toppings | join(', ') }}</small>
+                        {% endif %}
+                        {% if item.customizations.extra_toppings and item.customizations.extra_toppings | length > 0 %}
+                            <small class="text-muted d-block">Extra: {{ item.customizations.extra_toppings | join(', ') }}</small>
+                        {% endif %}
+                        {% if item.customizations.drizzle %}
+                            <small class="text-muted d-block">Drizzle: {{ item.customizations.drizzle }}</small>
+                        {% endif %}
+                        {% if item.customizations.waffle_bowl %}
+                            <small class="text-muted d-block">+ Waffle Bowl</small>
+                        {% endif %}
+                        {% if item.customizations.split %}
+                            <small class="text-muted d-block">+ Split between two cups</small>
+                        {% endif %}
+                        {% if item.customizations.drink_toppings and item.customizations.drink_toppings | length > 0 %}
+                            <small class="text-muted d-block">Add-ons: {{ item.customizations.drink_toppings | join(', ') }}</small>
+                        {% endif %}
+                        {% if item.customizations.special_instructions %}
+                            <small class="text-muted d-block">Note: {{ item.customizations.special_instructions }}</small>
+                        {% endif %}
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            <div class="border-top pt-2 mt-2 text-end">
+                <small><strong>Total: ${{ "%.2f"|format(order.total_price) }}</strong></small>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">No line items recorded for this order.</p>
+        {% endif %}
+    </div>
+
+    <form method="POST">
+        <input type="hidden" name="next" value="{{ request.args.get('next', 'manage_orders') }}">
+        <div class="mb-3">
+            <label for="status" class="form-label"><strong>Update Status:</strong></label>
+            <select name="status" id="status" class="form-select">
+                <option value="Placed" {% if order.status == 'Placed' %}selected{% endif %}>Placed</option>
+                <option value="Preparing" {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                <option value="Ready for Pickup" {% if order.status == 'Ready for Pickup' %}selected{% endif %}>Ready for Pickup</option>
+                <option value="Completed" {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                <option value="Cancelled" {% if order.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"><strong>Fulfillment Date & Time:</strong></label>
+            <input type="datetime-local" name="fulfillment_time" class="form-control"
+                value="{{ order.fulfillment_time.strftime('%Y-%m-%dT%H:%M') if order.fulfillment_time else '' }}">
+            <small class="text-muted">Leave blank if not yet fulfilled.</small>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a href="{{ url_for(request.args.get('next', 'manage_orders')) }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

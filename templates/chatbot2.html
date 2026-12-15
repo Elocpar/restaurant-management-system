@@ -1,0 +1,79 @@
+<div class="chatbot2-shell">
+    <div class="chatbot2-header">
+        <div>
+            <p class="mb-1 fw-bold">Class 520 Chat Assistant</p>
+            <p class="mb-0">Quick help for orders, inventory, and store operations.</p>
+        </div>
+        {% if request.endpoint == 'chatbot2' %}
+        <a href="{{ url_for('dashboard') if session.get('role') else url_for('homepage') }}" class="btn btn-sm btn-outline-secondary">Close</a>
+        {% endif %}
+    </div>
+
+    <div class="chatbot2-messages" id="chatbot2-messages">
+        <div class="chatbot2-message chatbot2-message-bot">
+            <span class="chatbot2-badge">Assistant</span>
+            <div class="chatbot2-bubble">
+                Hello! How can I help with Class 520 operations today?
+            </div>
+        </div>
+    </div>
+
+    <form class="chatbot2-form" onsubmit="return false;">
+        <label for="chatbot2-message" class="form-label">Message</label>
+        <textarea id="chatbot2-message" class="form-control chatbot2-input" rows="3" placeholder="Ask about inventory, staffing, or store operations..."></textarea>
+        <div class="d-flex justify-content-between align-items-center gap-2 mt-3">
+            <small class="text-muted">Demo widget UI only.</small>
+            <button type="button" class="btn btn-primary" id="chatbot2-send">Send</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('chatbot2-send').addEventListener('click', function() {
+        const input = document.getElementById('chatbot2-message');
+        const history = document.getElementById('chatbot2-messages');
+        const message = input.value.trim();
+
+        if (message === "") return;
+
+        // Add user message to UI
+        const userDiv = document.createElement('div');
+        userDiv.className = "chatbot2-message chatbot2-message-user";
+        userDiv.innerHTML = `<span class="chatbot2-badge">You</span>
+                             <div class="chatbot2-bubble">${message}</div>`;
+        history.appendChild(userDiv);
+        input.value = "";
+        history.scrollTop = history.scrollHeight;
+
+        // Send to API
+        fetch('/api/chatbot', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ message: message })
+        })
+        .then(response => response.json())
+        .then(data => {
+            const botDiv = document.createElement('div');
+            botDiv.className = "chatbot2-message chatbot2-message-bot";
+            botDiv.innerHTML = `<span class="chatbot2-badge">Assistant</span>
+                                <div class="chatbot2-bubble">${data.reply}</div>`;
+            history.appendChild(botDiv);
+            history.scrollTop = history.scrollHeight;
+        })
+        .catch(error => {
+            const botDiv = document.createElement('div');
+            botDiv.className = "chatbot2-message chatbot2-message-bot";
+            botDiv.innerHTML = `<span class="chatbot2-badge">Assistant</span>
+                                <div class="chatbot2-bubble">Sorry, something went wrong. Please try again.</div>`;
+            history.appendChild(botDiv);
+            history.scrollTop = history.scrollHeight;
+        });
+    });
+
+    document.getElementById('chatbot2-message').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            document.getElementById('chatbot2-send').click();
+        }
+    });
+</script>

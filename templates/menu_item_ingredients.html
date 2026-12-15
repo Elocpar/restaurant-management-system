@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+
+
+  <!-- Header -->
+  <div class="d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="page-title mb-0">Recipe: {{ menu_item.name }}</h1>
+      <p class="text-muted mb-0">Define which ingredients are required to make this item.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('manage_menu') }}" class="btn btn-secondary">Back to Menu Items</a>
+      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+          Switch Menu Item
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" style="max-height:300px; overflow-y:auto;">
+          {% for item in all_menu_items %}
+            <li>
+              <a class="dropdown-item {% if item.id == menu_item.id %}active{% endif %}"
+                 href="{{ url_for('menu_item_ingredients', menu_item_id=item.id) }}">
+                {{ item.name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-success">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+  <div class="row g-4">
+
+    <!-- Current Recipe -->
+    <div class="col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">
+          Current Ingredients
+        </div>
+        <div class="card-body p-0">
+          {% if recipe %}
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th>Ingredient</th>
+                <th>Qty Required</th>
+                <th>Unit</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in recipe %}
+              <tr>
+                <td class="align-middle">{{ row.ingredient.ingredient_name }}</td>
+                <form method="POST"
+                      action="{{ url_for('edit_menu_item_ingredient', mii_id=row.menu_item_ingredient_id) }}"
+                      class="d-contents">
+                  <td class="align-middle" style="width:140px;">
+                    <input type="number" name="quantity_required"
+                           value="{{ row.quantity_required }}"
+                           step="0.01" min="0.01"
+                           class="form-control form-control-sm"
+                           required>
+                  </td>
+                  <td class="align-middle text-muted small">
+                    {{ row.ingredient.unit }}
+                  </td>
+                  <td class="align-middle text-end">
+                    <button type="submit" class="btn btn-sm btn-outline-primary me-1">Save</button>
+                </form>
+                    <form method="POST"
+                          action="{{ url_for('delete_menu_item_ingredient', mii_id=row.menu_item_ingredient_id) }}"
+                          class="d-inline"
+                          onsubmit="return confirm('Remove {{ row.ingredient.ingredient_name }} from this recipe?')">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                    </form>
+                  </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+          {% else %}
+          <div class="text-center text-muted py-5">
+            No ingredients defined yet for this item.
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Ingredient Form -->
+    <div class="col-lg-5">
+      <div class="card shadow-sm">
+        <div class="card-header bg-white fw-semibold">
+          Add Ingredient to Recipe
+        </div>
+        <div class="card-body">
+          <form method="POST"
+                action="{{ url_for('add_menu_item_ingredient', menu_item_id=menu_item.id) }}">
+            <div class="mb-3">
+              <label class="form-label">Ingredient</label>
+              <select name="ingredient_id" class="form-select" required>
+                <option value="" disabled selected>Select ingredient...</option>
+                {% set used_ids = recipe | map(attribute='ingredient_id') | list %}
+                {% for ing in ingredients %}
+                  {% if ing.ingredient_id not in used_ids %}
+                  <option value="{{ ing.ingredient_id }}">
+                    {{ ing.ingredient_name }} ({{ ing.unit }})
+                  </option>
+                  {% endif %}
+                {% endfor %}
+              </select>
+              <div class="form-text">Only ingredients not already in this recipe are shown.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Quantity Required</label>
+              <input type="number" name="quantity_required" class="form-control"
+                     step="0.01" min="0.01" placeholder="e.g. 0.25" required>
+              <div class="form-text">Use the same unit as the ingredient (shown in parentheses above).</div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Add to Recipe</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

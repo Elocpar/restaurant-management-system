@@ -1,0 +1,10 @@
+*.db
+.venv/
+__pycache__/
+*.pyc
+instance/
+config.env
+.env
+.idea/
+*.zip
+.DS_Store

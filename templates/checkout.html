@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Class 520{% endblock %}
+
+{% block content %}
+<script src="https://www.paypal.com/sdk/js?client-id=Adnh9McMDWhx1_R8U7XqWnLbE05DbWHK__IrTFfrvueCNQSy_RHLfxGkjLUebw7Vm7PVpXmZQZfhM2vy&currency=USD"></script>
+<div class="container py-5">
+    <div class="row">
+        <div class="col-md-7">
+            <h2 class="fw-bold mb-4">Checkout Details</h2>
+
+            <section class="mb-5">
+                    <h3 class="text-primary fw-bold mb-3 fs-5">1. Pickup Information</h3>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label small fw-bold">Customer Name</label>
+                            <input type="text" name="customer_name" class="form-control" placeholder="Enter your full name" required>
+                        </div>
+                        {% if not is_inperson %}
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Phone Number <span class="text-danger">*</span></label>
+                            <input type="tel" name="phone" class="form-control" placeholder="301-555-0123" required>
+                            <small class="text-muted">You'll receive an order confirmation via text.</small>
+                        </div>
+                        {% endif %}
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Pickup Time</label>
+                            <select name="pickup_time" class="form-select" required>
+                                <option value=""  disabled>Choose a time...</option>
+                                <option selected>As soon as possible (15-20 mins)</option>
+                                <option>In 30 minutes</option>
+                                <option>In 1 hour</option>
+                            </select>
+                        </div>
+                    </div>
+                </section>
+
+               <section class="mb-5">
+                <h3 class="text-primary fw-bold mb-3 fs-5">2. Payment Method</h3>
+                <div class="card p-3 border shadow-sm">
+                <div id="paypal-button-container" class="mt-2"></div>
+                </div>
+               </section>
+
+                <section class="mb-4">
+                    <h3 class="text-primary fw-bold mb-3 fs-5">3. Additional Notes</h3>
+                    <label class="form-label small fw-bold">Special Instructions</label>
+                    <textarea name="special_instructions" class="form-control" rows="3" placeholder="Allergies, extra napkins, etc."></textarea>
+                </section>
+
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('order') }}" class="btn btn-outline-secondary">Back to Menu</a>
+                </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm border-0 sticky-top" style="top: 90px;">
+                <div class="card-header bg-white py-3">
+                    <h4 class="fw-bold mb-0">Order Summary</h4>
+                </div>
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for item in cart %}
+                        {% set qty = item.quantity | default(1) | int %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <p class="mb-0 fw-bold">{{ item.name }}{% if qty > 1 %} (x{{ qty }}){% endif %}</p>
+                            </div>
+                            <span>${{ "%.2f"|format((item.price|float) * qty) }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+
+                    <div class="border-top pt-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal</span>
+                            <span class="fw-bold">${{ "%.2f"|format(subtotal|float) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Maryland Sales Tax (6%)</span>
+                            <span class="fw-bold">${{ "%.2f"|format(tax|float) }}</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h4 class="fw-bold mb-0">Total Amount</h4>
+                            <h4 class="fw-bold mb-0 text-dark">${{ "%.2f"|format(total|float) }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-light text-center py-3">
+                    <p class="small text-muted mb-0">You are ordering from the <strong>{{ session.get('pickup_location', 'College Park') }}</strong> location.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    paypal.Buttons({
+        createOrder: function(data, actions) {
+            return actions.order.create({
+                purchase_units: [{
+                    amount: {
+                        value: '{{ total }}'
+                    }
+                }]
+            });
+        },
+
+        onApprove: function(data, actions) {
+    return actions.order.capture().then(function(details) {
+        const formData = new FormData();
+        formData.append('customer_name', document.querySelector('input[name="customer_name"]').value);
+        const phoneField = document.querySelector('input[name="phone"]');
+        formData.append('phone', phoneField ? phoneField.value : '');
+        formData.append('pickup_time', document.querySelector('select[name="pickup_time"]').value);
+        formData.append('special_instructions', document.querySelector('textarea[name="special_instructions"]').value);
+
+        fetch("{{ url_for('store_paypal_order') }}", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            window.location.replace("/receipt/" + data.order_id);
+        });
+    });
+}
+    }).render('#paypal-button-container');
+</script>
+{% endblock %}

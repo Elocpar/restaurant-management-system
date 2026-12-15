@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+{% block title %}Purchase Order #{{ po.purchase_order_id }}{% endblock %}
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="page-title mb-1">Purchase Order #{{ po.purchase_order_id }}</h1>
+            <p class="text-muted mb-0">
+                {{ po.supplier_rel.supplier_name }} &rarr; {{ po.branch_rel.branch_name }} &bull;
+                <span class="badge bg-{{
+                    'secondary' if po.status == 'Pending' else
+                    'primary' }} if po.status == 'Submitted' else
+                    'info text-dark' if po.status == 'In Transit' else
+                    'success' if po.status == 'Delivered' else
+                    'danger' }}">{{ po.status }}</span>
+            </p>
+        </div>
+        <a href="{{ url_for('order_schedule') }}" class="btn btn-secondary">Back to Order Schedule</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'danger' else ('warning' if category == 'warning' else 'success') }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- PO summary card -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <small class="text-muted d-block">Supplier</small>
+                    <strong>{{ po.supplier_rel.supplier_name }}</strong><br>
+                    <small>{{ po.supplier_rel.supplier_email }}</small>
+                </div>
+                <div class="col-md-2">
+                    <small class="text-muted d-block">Branch</small>
+                    <strong>{{ po.branch_rel.branch_name }}</strong>
+                </div>
+                <div class="col-md-2">
+                    <small class="text-muted d-block">Date Submitted</small>
+                    <strong>{{ po.date_submitted }}</strong>
+                </div>
+                <div class="col-md-2">
+                    <small class="text-muted d-block">Expected Delivery</small>
+                    <strong>{{ po.expected_delivery_date }}</strong>
+                </div>
+                <div class="col-md-2">
+                    <small class="text-muted d-block">Actual Delivery</small>
+                    <strong>{{ po.delivery_date or '—' }}</strong>
+                </div>
+                <div class="col-md-1">
+                    <small class="text-muted d-block">Total Cost</small>
+                    <strong>${{ "%.2f"|format(po.total_cost) }}</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Line items table -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="fw-bold mb-0 fs-5">Line Items</h2>
+        {% if role in ['manager', 'owner'] and po.status not in ['Delivered', 'Cancelled'] %}
+        <button class="btn btn-success btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#addItemForm">
+            Add Item
+        </button>
+        {% endif %}
+    </div>
+
+    {% if role in ['manager', 'owner'] and po.status not in ['Delivered', 'Cancelled'] %}
+    <div class="collapse mb-4" id="addItemForm">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+                <h3 class="mb-3 fs-6">Add Line Item</h3>
+                <form method="POST" action="{{ url_for('add_po_item', po_id=po.purchase_order_id) }}">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Ingredient</label>
+                            <select name="ingredient_id" class="form-select" id="ingredient-select" required onchange="updateUnitDisplay(this)">
+                                <option value="" disabled selected>Select ingredient...</option>
+                                {% for ing in ingredient_list %}
+                                <option value="{{ ing.ingredient_id }}" data-unit="{{ ing.unit }}">
+                                    {{ ing.ingredient_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Quantity</label>
+                            <input name="item_quantity" type="number" min="0.01" step="0.01" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Unit</label>
+                            <input type="text" id="unit-display" class="form-control bg-light" placeholder="Select ingredient" readonly>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Unit Cost ($)</label>
+                            <input name="unit_cost" type="number" min="0" step="0.01" class="form-control" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label">Perishable?</label>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="is_perishable" id="is_perishable" onchange="toggleExpiry(this)">
+                                <label class="form-check-label" for="is_perishable">Yes</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3" id="expiry-field" style="display:none;">
+                            <label class="form-label">Expiration Date</label>
+                            <input name="expiration_date" type="date" class="form-control">
+                        </div>
+                    </div>
+                    <div class="mt-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-success">Add Item</button>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#addItemForm">Cancel</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Ingredient</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>Unit Cost</th>
+                    <th>Line Total</th>
+                    <th>Perishable</th>
+                    <th>Expiration Date</th>
+                    {% if role in ['manager', 'owner'] and po.status not in ['Delivered', 'Cancelled'] %}
+                    <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% if po.items %}
+                    {% for item in po.items %}
+                    <tr>
+                        <td>{{ item.ingredient_rel.ingredient_name }}</td>
+                        <td>{{ item.item_quantity }}</td>
+                        <td>{{ item.ingredient_rel.unit }}</td>
+                        <td>${{ "%.2f"|format(item.unit_cost) }}</td>
+                        <td>${{ "%.2f"|format(item.item_quantity * item.unit_cost) }}</td>
+                        <td>{{ 'Yes' if item.is_perishable else 'No' }}</td>
+                        <td>{{ item.expiration_date or '—' }}</td>
+                        {% if role in ['manager', 'owner'] and po.status not in ['Delivered', 'Cancelled'] %}
+                        <td>
+                            <!-- Inline edit form -->
+                            <button class="btn btn-sm btn-outline-primary" type="button"
+                                    data-bs-toggle="collapse" data-bs-target="#editItem{{ item.po_item_id }}">Edit</button>
+                            <form method="POST" action="{{ url_for('delete_po_item', po_item_id=item.po_item_id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"
+                                        onclick="return confirm('Remove this item?')">Delete</button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% if role in ['manager', 'owner'] and po.status not in ['Delivered', 'Cancelled'] %}
+                    <tr class="collapse" id="editItem{{ item.po_item_id }}">
+                        <td colspan="8">
+                            <form method="POST" action="{{ url_for('edit_po_item', po_item_id=item.po_item_id) }}" class="row g-2 p-2">
+                                <div class="col-md-2">
+                                    <label class="form-label">Quantity</label>
+                                    <input name="item_quantity" type="number" min="0.01" step="0.01" class="form-control" value="{{ item.item_quantity }}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Unit Cost ($)</label>
+                                    <input name="unit_cost" type="number" min="0" step="0.01" class="form-control" value="{{ item.unit_cost }}" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Perishable?</label>
+                                    <div class="form-check mt-2">
+                                        <input class="form-check-input" type="checkbox" name="is_perishable"
+                                               id="editPerishable{{ item.po_item_id }}"
+                                               {% if item.is_perishable %}checked{% endif %}
+                                               onchange="toggleEditExpiry(this, {{ item.po_item_id }})">
+                                        <label class="form-check-label">Yes</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3" id="editExpiry{{ item.po_item_id }}" style="{{ 'display:block' if item.is_perishable else 'display:none' }}">
+                                    <label class="form-label">Expiration Date</label>
+                                    <input name="expiration_date" type="date" class="form-control" value="{{ item.expiration_date or '' }}">
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-warning btn-sm">Save</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center">No items on this purchase order yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if po.status == 'Delivered' %}
+    <div class="alert alert-success mt-3">
+        This order was marked Delivered on {{ po.delivery_date }}. Inventory has been updated automatically.
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+    function updateUnitDisplay(selectEl) {
+        const unit = selectEl.options[selectEl.selectedIndex].getAttribute('data-unit') || '';
+        document.getElementById('unit-display').value = unit;
+    }
+    function toggleExpiry(checkbox) {
+        document.getElementById('expiry-field').style.display = checkbox.checked ? 'block' : 'none';
+    }
+    function toggleEditExpiry(checkbox, itemId) {
+        document.getElementById('editExpiry' + itemId).style.display = checkbox.checked ? 'block' : 'none';
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Ingredients{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h1 class="page-title mb-0">Ingredient Inventory</h1>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            {% if role in ['manager', 'owner'] %}
+            <a href="/ingredients/add" class="btn btn-success">+ Add Ingredient</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <p class="text-muted mb-3">Displays all ingredients currently tracked by the system, including quantity, cost, reorder threshold, and last updated information.</p>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-success" role="alert">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="mb-3">
+        <select class="form-select w-auto d-inline-block"
+            {% if role != 'owner' %}disabled{% else %}
+            onchange="window.location.href='/ingredients?branch=' + this.value"
+            {% endif %}>
+
+            {% if role == 'owner' %}
+                <option value="All" {% if branch_filter == 'All' %}selected{% endif %}>All Branches</option>
+                {% for b in branches %}
+                <option value="{{ b.branch_name }}" {% if branch_filter == b.branch_name %}selected{% endif %}>
+                    {{ b.branch_name }}
+                </option>
+                {% endfor %}
+            {% else %}
+                <!-- Locked to user's branch -->
+                <option selected>
+                    {{ current_user.branch_rel.branch_name if current_user.branch_rel else current_user.branch }}
+                </option>
+            {% endif %}
+
+        </select>
+    </div>
+
+    <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Item</th>
+                <th>Branch</th>
+                <th>Unit</th>
+                <th>Quantity</th>
+                <th>Cost/Unit</th>
+                <th>Reorder Level</th>
+                <th>Reorder Qty</th>
+                <th>Perishable</th>
+                <th>Expiration Date</th>
+                <th style="white-space: nowrap;">Last Updated</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if ingredients %}
+                {% for item in ingredients %}
+                <tr>
+                    <td>{{ item.ingredient_name }}</td>
+                    <td>{{ item.branch_rel.branch_name }}</td>
+                    <td>{{ item.unit }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ "%.2f"|format(item.cost_per_unit) }}</td>
+                    <td>{{ item.reorder_level }}</td>
+                    <td>{{ item.reorder_quantity }}</td>
+                    <td>{{ "Yes" if item.is_perishable else "No" }}</td>
+                    <td style="white-space: nowrap;">{{ item.expiration_date.strftime('%m/%d/%Y') if item.expiration_date else "-" }}</td>
+                    <td style="white-space: nowrap;">{{ item.last_updated.strftime('%m/%d/%Y %I:%M %p') if item.last_updated else "-" }}</td>
+                    <td style="white-space: nowrap;">
+                        <a href="{{ url_for('edit_ingredient', ingredient_id=item.ingredient_id) }}"
+                           class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                        <form method="POST" action="{{ url_for('delete_ingredient', ingredient_id=item.ingredient_id) }}" style="display:inline;">
+    <button type="submit"
+            class="btn btn-sm btn-outline-danger"
+            onclick="return confirm('Delete this ingredient?')">
+        Delete
+    </button>
+</form>
+
+
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="11" class="text-center">No ingredients added yet.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock %}

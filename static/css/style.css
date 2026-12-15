@@ -1,0 +1,401 @@
+/* --- Global Styles --- */
+:root {
+    --brand-blue: #004684;
+    --brand-light: #f8f9fa;
+    --success-green: #198754;
+    --red: #e63223;
+}
+
+body {
+    font-family: 'Open Sans', sans-serif;
+    color: #333;
+    background-color: #fff;
+}
+
+h1, h2, h3, h4, .navbar-brand {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+}
+
+/* --- Navigation --- */
+.navbar-brand {
+    font-size: 1.5rem;
+    color: var(--brand-blue) !important;
+}
+
+.nav-link {
+    font-weight: 600;
+    color: #555;
+    transition: color 0.3s;
+}
+
+.nav-link:hover {
+    color: var(--brand-blue);
+}
+
+/* --- Menu Cards & Grid --- */
+.card {
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+.card-img-top {
+    border-top-left-radius: 12px;
+    border-top-right-radius: 12px;
+    object-fit: cover;
+    height: 200px;
+}
+
+/* --- Category Tabs --- */
+.nav-pills .nav-link.active {
+    background-color: var(--brand-blue);
+}
+
+.nav-pills .nav-link {
+    color: var(--brand-blue);
+    font-weight: 600;
+}
+
+/* --- Shopping Cart & Sticky Elements --- */
+.sticky-top {
+    z-index: 1020;
+}
+
+/* --- Checkout & Receipt Styles --- */
+.table-responsive {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.badge {
+    font-size: 0.9rem;
+    padding: 0.5em 0.8em;
+}
+
+/* --- Footer --- */
+.footer {
+    background-color: var(--brand-light);
+}
+
+.footer-brand h4 {
+    letter-spacing: 1px;
+}
+
+/* --- Custom Buttons --- */
+.btn-primary {
+    background-color: var(--brand-blue);
+    border-color: var(--brand-blue);
+}
+
+.btn-primary:hover {
+    background-color: #003366;
+    border-color: #003366;
+}
+/* --- Manage Orders Page --- */
+.page-title {
+    color: var(--brand-blue);
+    margin-bottom: 1rem;
+}
+
+.table th {
+    background-color: var(--brand-blue);
+    color: white;
+}
+
+.status-badge {
+    font-weight: 600;
+    padding: 0.45em 0.75em;
+    border-radius: 999px;
+}
+
+.filter-bar {
+    background-color: var(--brand-light);
+    padding: 1rem;
+    border-radius: 10px;
+    margin-bottom: 1.5rem;
+}
+
+/* --- Order Detail Page --- */
+.detail-card {
+    border-radius: 12px;
+    background-color: #fff;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    margin-bottom: 1.5rem;
+}
+
+/* --- Manage Orders Table Styling --- */
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: white;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+.table tr:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+/* --- Page Layout --- */
+header {
+    background-color: var(--brand-light);
+    padding: 1rem 2rem;
+    margin-bottom: 2rem;
+    border-bottom: 1px solid #ddd;
+}
+
+nav a {
+    margin-right: 1rem;
+    text-decoration: none;
+    color: var(--brand-blue);
+    font-weight: 600;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    padding: 0 2rem 0 2rem;
+}
+
+.filter-bar select {
+    margin: 0 1rem 0 0.5rem;
+    padding: 0.4rem;
+}
+
+.filter-bar button {
+    padding: 0.5rem 1rem;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* --- Owner Dashboard --- */
+.owner-dashboard-section {
+    margin-top: 1.25rem;
+}
+
+.owner-dashboard-section .mt-4 {
+    margin-top: 0 !important;
+}
+
+.executive-card,
+.dashboard-panel,
+.metric-box,
+.location-item {
+    background: #fff;
+    border: 1px solid #dfe5ec;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 70, 132, 0.08);
+}
+
+.executive-card {
+    height: 100%;
+    padding: 18px;
+}
+
+.executive-card h6 {
+    font-size: 0.95rem;
+    color: #5f6b7a;
+    margin-bottom: 10px;
+}
+
+.executive-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #16324f;
+    margin-bottom: 6px;
+}
+
+.executive-note {
+    font-size: 0.9rem;
+    color: #6c7a89;
+    margin-top: 0;
+}
+
+.dashboard-panel {
+    height: 100%;
+    padding: 22px;
+}
+
+.metrics-carousel {
+    position: relative;
+}
+
+.metrics-card-view {
+    position: relative;
+}
+
+.metrics-arrow-btn {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 38px;
+    height: 38px;
+    border: 2px solid #d8e0ea;
+    border-radius: 50%;
+    background: #fff;
+    color: #16324f;
+    font-size: 1.35rem;
+    font-weight: 900;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 2px 1px;
+    text-shadow: 0.5px 0 currentColor;
+    cursor: pointer;
+}
+
+.metrics-arrow-btn:hover,
+.metrics-arrow-btn:focus {
+    background: #f3f7fb;
+    border-color: #b8c7d8;
+}
+
+.panel-title {
+    color: #16324f;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.panel-subtitle {
+    font-size: 0.9rem;
+    color: #6c7a89;
+    margin-bottom: 14px;
+}
+
+.fake-chart {
+    background:
+        linear-gradient(to top, rgba(0, 70, 132, 0.05), rgba(0, 70, 132, 0)),
+        repeating-linear-gradient(
+            to top,
+            transparent 0,
+            transparent 43px,
+            rgba(22, 50, 79, 0.08) 43px,
+            rgba(22, 50, 79, 0.08) 44px
+        );
+    border: 1px solid #e4e8ee;
+    border-radius: 14px;
+    height: 220px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 14px 10px 0 10px;
+}
+
+.bar-group {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 6px;
+    height: 100%;
+}
+
+.chart-bar {
+    width: 22px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    border-radius: 4px 4px 0 0;
+}
+
+.chart-bar-red {
+    background: linear-gradient(180deg, #ef6b5f 0%, #c94f4f 100%);
+}
+
+.chart-bar-olive {
+    background: linear-gradient(180deg, #a4a169 0%, #8d8b58 100%);
+}
+
+.month-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    font-size: 0.85rem;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.metric-box {
+    padding: 14px;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #5f6b7a;
+    margin-bottom: 6px;
+}
+
+.metric-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #16324f;
+    margin-bottom: 4px;
+}
+
+.location-item {
+    padding: 12px;
+    margin-top: 10px;
+    font-size: 0.95rem;
+    color: #33485f;
+}
+
+@media (max-width: 767.98px) {
+    .dashboard-panel,
+    .executive-card,
+    .metric-box,
+    .location-item {
+        border-radius: 14px;
+    }
+
+    .dashboard-panel {
+        padding: 18px;
+    }
+
+    .fake-chart {
+        gap: 6px;
+        height: 180px;
+        padding: 12px 6px 0 6px;
+    }
+
+    .chart-bar {
+        width: 16px;
+    }
+
+    .month-labels {
+        gap: 4px;
+        font-size: 0.75rem;
+    }
+}
+

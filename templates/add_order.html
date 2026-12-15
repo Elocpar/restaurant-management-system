@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Add Order{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px;">
+    <h2 class="page-title">Add New Order</h2>
+
+    <form method="POST" class="card shadow-sm p-4">
+        <div class="mb-3">
+            <label class="form-label"><strong>Customer Name:</strong></label>
+            <input type="text" name="customer_name" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"><strong>Status:</strong></label>
+            <select name="status" class="form-select">
+                <option value="Placed">Placed</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Ready for Pickup">Ready for Pickup</option>
+                <option value="Completed">Completed</option>
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"><strong>Total Price:</strong></label>
+            <input type="number" step="0.01" name="total_price" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label"><strong>Branch:</strong></label>
+            <select name="branch_id" class="form-select" required>
+                {% for b in branches %}
+                    <option value="{{ b.branch_id }}">{{ b.branch_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-success">Add Order</button>
+            <a href="{{ url_for('manage_orders') }}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

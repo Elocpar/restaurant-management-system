@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>{% block title %} Staff Dashboard{% endblock %}</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link href="style.css" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-light">
+      <div class="container-fluid">
+        <a class="navbar-brand" href="/">Class 520</a>
+
+        <div class="navbar-nav">
+          <a class="nav-link" href="/order">Order</a>
+          <a class="nav-link" href="/login">Login</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <div class="page-header mb-4">
+        <h1 class="mb-1">Store Dashboard</h1>
+        <p class="text-muted mb-2">
+          Quick overview of sales and store performance.
+        </p>
+        <span class="simple-badge">Manager View</span>
+      </div>
+
+      <!-- KPI ROW -->
+      <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+          <div class="executive-card">
+            <h6>Overall Revenue</h6>
+            <p class="executive-number">$128,450</p>
+            <div class="executive-note">+8.4% from last month</div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+          <div class="executive-card">
+            <h6>Transaction Accuracy</h6>
+            <p class="executive-number">97.8%</p>
+            <div class="executive-note">Across both store locations</div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+          <div class="executive-card">
+            <h6>Inventory Waste</h6>
+            <p class="executive-number">4.9%</p>
+            <div class="executive-note">Slightly above target</div>
+          </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+          <div class="executive-card">
+            <h6>Avg. Fulfillment Time</h6>
+            <p class="executive-number">12.6 min</p>
+            <div class="executive-note">Average across all orders</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHART PANELS -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <div class="dashboard-panel">
+            <h5 class="panel-title">Revenue by Location</h5>
+            <p class="panel-subtitle">
+              College Park vs. Rockville monthly comparison
+            </p>
+
+            <div class="fake-chart">
+              <div class="bar-group">
+                <div
+                  class="chart-bar chart-bar-red"
+                  style="height: 120px"
+                ></div>
+                <div
+                  class="chart-bar chart-bar-olive"
+                  style="height: 95px"
+                ></div>
+              </div>
+              <div class="bar-group">
+                <div
+                  class="chart-bar chart-bar-red"
+                  style="height: 135px"
+                ></div>
+                <div
+                  class="chart-bar chart-bar-olive"
+                  style="height: 108px"
+                ></div>
+              </div>
+              <div class="bar-group">
+                <div
+                  class="chart-bar chart-bar-red"
+                  style="height: 150px"
+                ></div>
+                <div
+                  class="chart-bar chart-bar-olive"
+                  style="height: 118px"
+                ></div>
+              </div>
+              <div class="bar-group">
+                <div
+                  class="chart-bar chart-bar-red"
+                  style="height: 165px"
+                ></div>
+                <div
+                  class="chart-bar chart-bar-olive"
+                  style="height: 130px"
+                ></div>
+              </div>
+              <div class="bar-group">
+                <div
+                  class="chart-bar chart-bar-red"
+                  style="height: 180px"
+                ></div>
+                <div
+                  class="chart-bar chart-bar-olive"
+                  style="height: 142px"
+                ></div>
+              </div>
+              <div class="bar-group">
+                <div
+                  class="chart-bar chart-bar-red"
+                  style="height: 200px"
+                ></div>
+                <div
+                  class="chart-bar chart-bar-olive"
+                  style="height: 160px"
+                ></div>
+              </div>
+            </div>
+
+            <div class="month-labels">
+              <span>Jan</span>
+              <span>Feb</span>
+              <span>Mar</span>
+              <span>Apr</span>
+              <span>May</span>
+              <span>Jun</span>
+            </div>
+
+            <div class="legend-row">
+              <div class="legend-item">
+                <span
+                  class="legend-color"
+                  style="background-color: var(--red)"
+                ></span>
+                College Park
+              </div>
+              <div class="legend-item">
+                <span
+                  class="legend-color"
+                  style="background-color: #8d8b58"
+                ></span>
+                Rockville
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-6">
+          <div class="dashboard-panel">
+            <h5 class="panel-title">Order Fulfillment Metrics</h5>
+            <p class="panel-subtitle">
+              Average order speed and location summary
+            </p>
+
+            <div class="row g-3 mb-2">
+              <div class="col-sm-6">
+                <div class="metric-box">
+                  <div class="metric-label">Overall Average</div>
+                  <div class="metric-value">12.6 min</div>
+                  <small class="text-muted"
+                    >Average across both locations</small
+                  >
+                </div>
+              </div>
+
+              <div class="col-sm-6">
+                <div class="metric-box">
+                  <div class="metric-label">Fastest Location</div>
+                  <div class="metric-value">Rockville</div>
+                  <small class="text-muted">11.8 min average</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="location-item">
+              <strong>College Park</strong><br />
+              Avg. fulfillment time: <b>13.2 min</b><br />
+              Peak delay window: 12 PM – 2 PM
+            </div>
+
+            <div class="location-item">
+              <strong>Rockville</strong><br />
+              Avg. fulfillment time: <b>11.8 min</b><br />
+              Peak delay window: 5 PM – 7 PM
+            </div>
+          </div>
+        </div>    
+      </div>
+
+      <!-- LOWER PANELS -->
+      
+
+        
+      </div>
+    </div>
+
+    <footer class="mt-auto py-3">
+      <div class="d-flex justify-content-between align-items-center">
+        <!-- Left: Logo -->
+        <img
+          src="https://terpconnect.umd.edu/~jbono/bmgt407/images/smith-logo.png"
+          alt="Smith Logo"
+          style="width: 267px; height: 72px"
+        />
+
+        <!-- Right: Text -->
+        <span style="margin: 20px">Class 520</span>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>

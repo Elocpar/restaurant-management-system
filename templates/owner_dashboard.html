@@ -1,0 +1,315 @@
+<div class="mt-4">
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-xl-3">
+            <div class="executive-card">
+                <p class="fw-bold mb-1">Overall Revenue</p>
+                <p class="executive-number">${{ "{:,.2f}".format(overall_revenue) }}</p>
+                <div class="executive-note">{{ overall_revenue_note }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="executive-card">
+                <p class="fw-bold mb-1">Accurate Records</p>
+                <p class="executive-number">{{ "%.1f"|format(transaction_accuracy_percent) }}%</p>
+                <div class="executive-note">{{ transaction_accuracy_note }}</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="executive-card">
+                <p class="fw-bold mb-1">Inventory Waste</p>
+                <p class="executive-number" id="inventory-waste-percent">{{ "%.1f"|format(inventory_waste_percent) }}%</p>
+                <div class="executive-note" id="inventory-waste-note">{{ "%.2f"|format(inventory_waste_quantity) }} wasted out of {{ "%.2f"|format(tracked_inventory_quantity) }} current units in stock</div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="executive-card">
+                <p class="fw-bold mb-1">Avg. Fulfillment Time</p>
+                <p class="executive-number">{{ "%.1f"|format(average_fulfillment_time) }} min</p>
+                <div class="executive-note">{{ average_fulfillment_note }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+            <div class="dashboard-panel">
+                <h2 class="panel-title">Revenue by Location</h2>
+                <p class="panel-subtitle">Monthly revenue from logged orders across all locations</p>
+                <div id="owner-revenue-chart" style="height: 320px;"></div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="dashboard-panel metrics-carousel">
+                <div class="metrics-card-view d-none" id="fulfillment-metrics-view">
+                    <button type="button" class="metrics-arrow-btn" id="show-revenue-metrics" aria-label="Show overall revenue metrics">&rarr;</button>
+                    <h2 class="panel-title">Avg. Fulfillment Time</h2>
+                    <p class="panel-subtitle">Average order speed and location summary</p>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Overall Average</div>
+                                <div class="metric-value">{{ "%.1f"|format(average_fulfillment_time) }} min</div>
+                                <small class="text-muted">{{ average_fulfillment_note }}</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Fastest Location</div>
+                                <div class="metric-value">{{ fastest_fulfillment_location }}</div>
+                                <small class="text-muted">{{ "%.1f"|format(fastest_fulfillment_time) }} min average</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% for location in fulfillment_by_location %}
+                    <div class="location-item">
+                        <strong>{{ location.branch_name }}</strong><br />
+                        Avg. fulfillment time: <b>{{ "%.1f"|format(location.average_minutes) }} min</b><br />
+                        Based on {{ location.order_count }} fulfilled orders
+                    </div>
+                    {% else %}
+                    <div class="location-item">
+                        No fulfilled order data available yet.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="metrics-card-view" id="revenue-metrics-view">
+                    <button type="button" class="metrics-arrow-btn" id="show-accuracy-metrics" aria-label="Show accurate records metrics">&rarr;</button>
+                    <h2 class="panel-title">Overall Revenue</h2>
+                    <p class="panel-subtitle">Revenue performance and location summary</p>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Overall Revenue</div>
+                                <div class="metric-value">${{ "{:,.2f}".format(overall_revenue) }}</div>
+                                <small class="text-muted">{{ overall_revenue_note }}</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Leading Location in Revenue</div>
+                                <div class="metric-value">{{ leading_revenue_location }}</div>
+                                <small class="text-muted">${{ "{:,.2f}".format(leading_revenue_amount) }} total revenue</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% for location in revenue_by_location %}
+                    <div class="location-item">
+                        <strong>{{ location.branch_name }}</strong><br />
+                        Revenue: <b>${{ "{:,.2f}".format(location.revenue) }}</b><br />
+                        Based on {{ location.order_count }} transactions
+                    </div>
+                    {% else %}
+                    <div class="location-item">
+                        No revenue data available yet.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="metrics-card-view d-none" id="waste-metrics-view">
+                    <button type="button" class="metrics-arrow-btn" id="show-fulfillment-metrics" aria-label="Show average fulfillment time metrics">&rarr;</button>
+                    <h2 class="panel-title">Inventory Waste</h2>
+                    <p class="panel-subtitle">Waste percentage and location summary</p>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Overall Inventory Waste</div>
+                                <div class="metric-value">{{ "%.1f"|format(inventory_waste_percent) }}%</div>
+                                <small class="text-muted">{{ "%.2f"|format(inventory_waste_quantity) }} wasted units</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Highest Waste Location</div>
+                                <div class="metric-value">{{ highest_waste_location }}</div>
+                                <small class="text-muted">{{ "%.1f"|format(highest_waste_percent) }}% inventory waste</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% for location in waste_by_location %}
+                    <div class="location-item">
+                        <strong>{{ location.branch_name }}</strong><br />
+                        Inventory waste: <b>{{ "%.1f"|format(location.waste_percent) }}%</b><br />
+                        {{ "%.2f"|format(location.waste_quantity) }} wasted out of {{ "%.2f"|format(location.inventory_quantity) }} current units in stock
+                    </div>
+                    {% else %}
+                    <div class="location-item">
+                        No inventory waste data available yet.
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="metrics-card-view d-none" id="accuracy-metrics-view">
+                    <button type="button" class="metrics-arrow-btn" id="show-waste-metrics" aria-label="Show inventory waste metrics">&rarr;</button>
+                    <h2 class="panel-title">Accurate Records</h2>
+                    <p class="panel-subtitle">Complete and internally consistent order records</p>
+
+                    <div class="row g-3 mb-2">
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Overall Accurate Records</div>
+                                <div class="metric-value">{{ "%.1f"|format(transaction_accuracy_percent) }}%</div>
+                                <small class="text-muted">{{ transaction_accuracy_note }}</small>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="metric-box">
+                                <div class="metric-label">Leading Location in Record Accuracy</div>
+                                <div class="metric-value">{{ leading_accuracy_location }}</div>
+                                <small class="text-muted">{{ "%.1f"|format(leading_accuracy_percent) }}% accurate records</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% for location in accuracy_by_location %}
+                    <div class="location-item">
+                        <strong>{{ location.branch_name }}</strong><br />
+                        Accurate records: <b>{{ "%.1f"|format(location.accuracy_percent) }}%</b><br />
+                        {{ location.accurate_count }} accurate out of {{ location.total_count }} transactions
+                    </div>
+                    {% else %}
+                    <div class="location-item">
+                        No transaction records available yet.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+<script>
+    const revenueChartLabels = {{ revenue_chart_labels|tojson }};
+    const revenueChartSeries = {{ revenue_chart_series|tojson }};
+
+    function renderOwnerRevenueChart() {
+        const chartElement = document.getElementById("owner-revenue-chart");
+        if (!chartElement || typeof Plotly === "undefined") {
+            return;
+        }
+
+        const branchColors = {
+            "College Park": "#c14953",
+            "Rockville": "#8d8b58"
+        };
+
+        const traces = Object.entries(revenueChartSeries).map(([branchName, values]) => ({
+            x: revenueChartLabels,
+            y: values,
+            type: "bar",
+            name: branchName,
+            marker: {
+                color: branchColors[branchName] || "#5d6d7e"
+            },
+            hovertemplate: "%{x}<br>%{fullData.name}: $%{y:.2f}<extra></extra>"
+        }));
+
+        Plotly.newPlot(chartElement, traces, {
+            barmode: "group",
+            margin: { l: 65, r: 15, t: 10, b: 45 },
+            paper_bgcolor: "rgba(0,0,0,0)",
+            plot_bgcolor: "rgba(0,0,0,0)",
+            yaxis: {
+                title: "Revenue ($)",
+                rangemode: "tozero",
+                gridcolor: "#e9ecef",
+                tickprefix: "$"
+            },
+            xaxis: {
+                tickangle: -30
+            },
+            legend: {
+                orientation: "h",
+                y: 1.15
+            }
+        }, {
+            responsive: true,
+            displayModeBar: false
+        });
+    }
+
+    async function refreshInventoryWasteCard() {
+        try {
+            const response = await fetch("{{ url_for('inventory_waste_api') }}", {
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest"
+                }
+            });
+
+            if (!response.ok) {
+                return;
+            }
+
+            const data = await response.json();
+            const wastePercentEl = document.getElementById("inventory-waste-percent");
+            const wasteNoteEl = document.getElementById("inventory-waste-note");
+
+            if (wastePercentEl) {
+                wastePercentEl.textContent = `${Number(data.inventory_waste_percent).toFixed(1)}%`;
+            }
+
+            if (wasteNoteEl) {
+                wasteNoteEl.textContent = `${Number(data.inventory_waste_quantity).toFixed(2)} wasted out of ${Number(data.tracked_inventory_quantity).toFixed(2)} current units in stock`;
+            }
+        } catch (error) {
+            console.error("Unable to refresh inventory waste metric.", error);
+        }
+    }
+
+    function setupMetricsCarousel() {
+        const fulfillmentView = document.getElementById("fulfillment-metrics-view");
+        const revenueView = document.getElementById("revenue-metrics-view");
+        const wasteView = document.getElementById("waste-metrics-view");
+        const accuracyView = document.getElementById("accuracy-metrics-view");
+        const showRevenueButton = document.getElementById("show-revenue-metrics");
+        const showWasteButton = document.getElementById("show-waste-metrics");
+        const showAccuracyButton = document.getElementById("show-accuracy-metrics");
+        const showFulfillmentButton = document.getElementById("show-fulfillment-metrics");
+
+        if (!fulfillmentView || !revenueView || !wasteView || !accuracyView || !showRevenueButton || !showWasteButton || !showAccuracyButton || !showFulfillmentButton) {
+            return;
+        }
+
+        function showMetricsView(activeView) {
+            [revenueView, accuracyView, wasteView, fulfillmentView].forEach((view) => {
+                view.classList.toggle("d-none", view !== activeView);
+            });
+        }
+
+        showRevenueButton.addEventListener("click", () => {
+            showMetricsView(revenueView);
+        });
+
+        showWasteButton.addEventListener("click", () => {
+            showMetricsView(wasteView);
+        });
+
+        showAccuracyButton.addEventListener("click", () => {
+            showMetricsView(accuracyView);
+        });
+
+        showFulfillmentButton.addEventListener("click", () => {
+            showMetricsView(fulfillmentView);
+        });
+    }
+
+    renderOwnerRevenueChart();
+    setupMetricsCarousel();
+    refreshInventoryWasteCard();
+    window.setInterval(refreshInventoryWasteCard, 30000);
+</script>

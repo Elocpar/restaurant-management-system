@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Add Menu Item{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title mb-0">Add Menu Item</h1>
+        <a href="{{ url_for('manage_menu') }}" class="btn btn-secondary">Back to Menu</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_menu_item') }}" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Name</label>
+                        <input type="text" name="name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Price</label>
+                        <input type="number" name="price" class="form-control" step="0.01" min="0" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Category</label>
+                        <select name="category" class="form-select" required id="category-select">
+                            <option value="">Select category...</option>
+                            <option value="ice_cream">Ice Cream</option>
+                            <option value="drink">Drink</option>
+                            <option value="dessert">Dessert</option>
+                            <option value="topping_free">Topping (Free)</option>
+                            <option value="topping_paid">Topping (Paid)</option>
+                            <option value="drizzle">Drizzle</option>
+                            <option value="waffle_bowl">Waffle Bowl</option>
+                            <option value="split">Split</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" id="drink-type-field" style="display: none;">
+                        <label class="form-label fw-bold">Drink Type</label>
+                        <select name="drink_type" class="form-select">
+                            <option value="">Select drink type...</option>
+                            <option value="yogurt">Yogurt</option>
+                            <option value="milk_tea">Milk Tea</option>
+                            <option value="fruit_tea">Fruit Tea</option>
+                            <option value="smoothie">Smoothie</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Description</label>
+                        <textarea name="description" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Image</label>
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" name="available" class="form-check-input" id="available" checked>
+                            <label class="form-check-label fw-bold" for="available">Available</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-success">Save Menu Item</button>
+                    <a href="{{ url_for('manage_menu') }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const categorySelect = document.getElementById('category-select');
+    const drinkTypeField = document.getElementById('drink-type-field');
+
+    categorySelect.addEventListener('change', function() {
+        if (this.value === 'drink') {
+            drinkTypeField.style.display = 'block';
+        } else {
+            drinkTypeField.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

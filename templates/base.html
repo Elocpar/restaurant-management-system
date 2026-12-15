@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Class 520 - Thai Rolled Ice Cream{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="https://assets.peblla.net/17217199481325e7470098fde4b29a446be2fb5dac094.ico">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/chatbot.css') }}" rel="stylesheet">
+
+    <style>
+        main {
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+        }
+        :root{
+            --green-dark: #2E7D32;
+            --green-light: #66BB6A;
+            --cream: #FFF8E7;
+        }
+
+       body { font-family: 'Open Sans', sans-serif; margin: 0; padding: 0; }
+
+
+        h1, h2, h3, h4, .navbar-brand { font-family: 'Montserrat', sans-serif; }
+
+
+        .nav-link { font-weight: 600; color: #555; }
+
+
+        .nav-link:hover { color: var(--green-dark); }
+    </style>
+</head>
+
+<body class="d-flex flex-column min-vh-100">
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="{{ url_for('homepage') }}">
+            <img src="{{ url_for('static', filename='images/LOGO_520.png') }}" alt="Class 520 Logo" style="width: 80px; height: auto;" class="me-2">
+            <span class="fw-bold" style="color: #004684; letter-spacing: 1px;">CLASS 520</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <div class="navbar-nav ms-auto align-items-center">
+                <a class="nav-link px-3 {% if request.endpoint == 'homepage' %}text-primary fw-bold{% endif %}" href="{{ url_for('homepage') }}">Home</a>
+                {% if not session.get('role') in ['manager', 'owner', 'employee'] %}
+                <a class="nav-link px-3 {% if request.endpoint == 'order' %}text-primary fw-bold{% endif %}" href="{{ url_for('order') }}">Order Online</a>
+                {% endif %}
+
+                {% if session.get('role') %}
+    <a class="nav-link px-3 {% if request.endpoint == 'dashboard' %}text-primary fw-bold{% endif %}" href="{{ url_for('dashboard') }}">Dashboard</a>
+    {% if session.get('role') == 'employee' %}
+    <a class="nav-link px-3 {% if request.endpoint == 'employee_management' %}text-primary fw-bold{% endif %}" href="{{ url_for('employee_management') }}">Staff</a>
+    {% endif %}
+
+    <!-- Daily Operations Dropdown -->
+    <div class="nav-item dropdown">
+        <a class="nav-link px-3 dropdown-toggle {% if request.endpoint in ['manage_orders', 'waste_log'] %}text-primary fw-bold{% endif %}" href="#" role="button" data-bs-toggle="dropdown">
+            Daily Operations
+        </a>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('manage_orders') }}">Orders</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('waste_log') }}">Waste Log</a></li>
+            {% if session.get('role') == 'owner' %}
+            <li><a class="dropdown-item" href="{{ url_for('receipts') }}">Store Receipts</a></li>
+            {% endif %}
+        </ul>
+    </div>
+
+    <!-- Inventory Dropdown -->
+{% if session.get('role') in ['manager', 'owner'] %}
+    <div class="nav-item dropdown">
+        <a class="nav-link px-3 dropdown-toggle {% if request.endpoint in ['ingredients', 'suppliers', 'order_schedule', 'recipes', 'menu_item_ingredients'] %}text-primary fw-bold{% endif %}" href="#" role="button" data-bs-toggle="dropdown">
+            Inventory Overview
+        </a>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{{ url_for('ingredients') }}">Ingredients</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('manage_menu') }}">Menu Items</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('menu_item_ingredients', menu_item_id=1) }}">Recipes</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('suppliers') }}">Suppliers</a></li>
+            <li><a class="dropdown-item" href="{{ url_for('order_schedule') }}">Order Schedule</a></li>
+        </ul>
+    </div>
+{% endif %}
+
+    <!-- Staff Dropdown -->
+    <!-- Management Tools Dropdown -->
+{% if session.get('role') in ['manager', 'owner'] %}
+<div class="nav-item dropdown">
+    <a class="nav-link px-3 dropdown-toggle {% if request.endpoint in ['employee_management'] %}text-primary fw-bold{% endif %}" href="#" role="button" data-bs-toggle="dropdown">
+        Management Tools
+    </a>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" href="{{ url_for('employee_management') }}">Employee Management</a></li>
+    </ul>
+</div>
+{% endif %}
+
+
+    <div class="nav-item ms-2">
+        <a class="btn btn-outline-danger btn-sm" href="{{ url_for('logout') }}">Logout ({{ session['full_name'] }})</a>
+    </div>
+{% else %}
+    <a class="btn btn-primary btn-sm px-4 ms-lg-3" href="{{ url_for('login') }}">Login</a>
+{% endif %}
+            </div>
+        </div>
+    </div>
+</nav>
+
+<main class="flex-shrink-0" style="margin-bottom: 0;">
+    {% block content %}{% endblock %}
+</main>
+
+{% if session.get('role') and request.endpoint not in ['chatbot2', 'login'] %}
+<div class="chatbot2-widget" id="chatbot2-widget">
+    <div class="chatbot2-panel" id="chatbot2-panel" hidden>
+        {% include "chatbot2_panel.html" %}
+    </div>
+    <button
+        type="button"
+        class="chatbot2-toggle"
+        id="chatbot2-toggle"
+        aria-expanded="false"
+        aria-controls="chatbot2-panel"
+    >
+        Chat Assistant
+    </button>
+</div>
+{% endif %}
+
+<footer class="footer mt-auto py-3 bg-dark text-white" style="background-color: #1B5E20; margin-top: 0;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6 text-center text-md-start">
+                <p class="fw-bold mb-0 text-white fs-4">CLASS 520</p>
+                <p class="small mb-0 text-uppercase" style="letter-spacing: 2px; color: #66BB6A;">Thai Rolled Ice Cream</p>
+            </div>
+            <div class="col-md-6 text-center text-md-end mt-4 mt-md-0">
+                <p class="fw-bold text-white mt-3 mb-2 fs-4">Follow Us!</p>
+                <a href="https://www.instagram.com/explore/locations/101572148311115/class-520-college-park/" target="_blank" class="me-2" style="display: inline-block; line-height: 0;">
+                    <img src="{{ url_for('static', filename='images/insta.webp') }}" alt="Instagram" style="width: 36px; height: 36px;">
+                </a>
+                <a href="https://www.facebook.com/Class-520-College-Park-101572148311115" target="_blank" style="display: inline-block; line-height: 0;">
+                    <img src="{{ url_for('static', filename='images/facebook.webp') }}" alt="Facebook" style="width: 55px; height: 55px;">
+                </a>
+                <p class="small mt-3 mb-0" style="color: #A5D6A7;">&copy; 2026 Class 520 Digital Application. All Rights Reserved.</p>
+            </div>
+        </div>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% if session.get('role') and request.endpoint not in ['chatbot2', 'login'] %}
+<script>
+    (function () {
+        const toggle = document.getElementById('chatbot2-toggle');
+        const panel = document.getElementById('chatbot2-panel');
+        const closeBtn = document.getElementById('chatbot2-close');
+
+        if (!toggle || !panel) {
+            return;
+        }
+
+        function openPanel() {
+            toggle.setAttribute('aria-expanded', 'true');
+            panel.hidden = false;
+            panel.classList.add('is-open');
+        }
+
+        function closePanel() {
+            toggle.setAttribute('aria-expanded', 'false');
+            panel.hidden = true;
+            panel.classList.remove('is-open');
+        }
+
+        toggle.addEventListener('click', function () {
+            const isOpen = toggle.getAttribute('aria-expanded') === 'true';
+            if (isOpen) {
+                closePanel();
+            } else {
+                openPanel();
+            }
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function () {
+                closePanel();
+            });
+        }
+    })();
+</script>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const sendBtn = document.getElementById("chatbot2-send");
+    const input = document.getElementById("chatbot2-message");
+    const messages = document.getElementById("chatbot2-messages");
+
+    if (!sendBtn || !input || !messages) return;
+
+    function addMessage(role, text) {
+        const wrapper = document.createElement("div");
+        wrapper.className = "chatbot2-message chatbot2-message-" + role;
+
+        wrapper.innerHTML = `
+            <span class="chatbot2-badge">${role === 'user' ? 'You' : 'Assistant'}</span>
+            <div class="chatbot2-bubble">${text}</div>
+        `;
+
+        messages.appendChild(wrapper);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    sendBtn.addEventListener("click", function () {
+        const userText = input.value.trim();
+        if (!userText) return;
+
+        addMessage("user", userText);
+        input.value = "";
+
+        fetch("/api/chatbot", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                message: userText
+            })
+        })
+        .then(async (res) => {
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.reply || "Server error");
+            }
+            return data;
+        })
+        .then(data => {
+            addMessage("bot", data.reply);
+        })
+        .catch(err => {
+            addMessage("bot", err.message || "Error connecting to assistant.");
+        });
+    });
+
+    input.addEventListener("keypress", function(e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            sendBtn.click();
+        }
+    });
+});
+</script>
+
+</body>
+</html>

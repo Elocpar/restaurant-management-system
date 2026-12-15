@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Menu Item{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="page-title mb-0">Edit Menu Item</h1>
+        <a href="{{ url_for('manage_menu') }}" class="btn btn-secondary">Back to Menu</a>
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('edit_menu_item', item_id=item.id) }}" enctype="multipart/form-data">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Name</label>
+                        <input type="text" name="name" class="form-control" value="{{ item.name }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Price</label>
+                        <input type="number" name="price" class="form-control" step="0.01" min="0" value="{{ item.price }}" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Category</label>
+                        <select name="category" class="form-select" required id="category-select">
+                            <option value="">Select category...</option>
+                            <option value="ice_cream" {% if item.category == 'ice_cream' %}selected{% endif %}>Ice Cream</option>
+                            <option value="drink" {% if item.category == 'drink' %}selected{% endif %}>Drink</option>
+                            <option value="dessert" {% if item.category == 'dessert' %}selected{% endif %}>Dessert</option>
+                            <option value="topping_free" {% if item.category == 'topping_free' %}selected{% endif %}>Topping (Free)</option>
+                            <option value="topping_paid" {% if item.category == 'topping_paid' %}selected{% endif %}>Topping (Paid)</option>
+                            <option value="drizzle" {% if item.category == 'drizzle' %}selected{% endif %}>Drizzle</option>
+                            <option value="waffle_bowl" {% if item.category == 'waffle_bowl' %}selected{% endif %}>Waffle Bowl</option>
+                            <option value="split" {% if item.category == 'split' %}selected{% endif %}>Split</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6" id="drink-type-field" style="display: {% if item.category == 'drink' %}block{% else %}none{% endif %};">
+                        <label class="form-label fw-bold">Drink Type</label>
+                        <select name="drink_type" class="form-select">
+                            <option value="">Select drink type...</option>
+                            <option value="yogurt" {% if item.drink_type == 'yogurt' %}selected{% endif %}>Yogurt</option>
+                            <option value="milk_tea" {% if item.drink_type == 'milk_tea' %}selected{% endif %}>Milk Tea</option>
+                            <option value="fruit_tea" {% if item.drink_type == 'fruit_tea' %}selected{% endif %}>Fruit Tea</option>
+                            <option value="smoothie" {% if item.drink_type == 'smoothie' %}selected{% endif %}>Smoothie</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-bold">Description</label>
+                        <textarea name="description" class="form-control" rows="3">{{ item.description or '' }}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Image</label>
+                        {% if item.image_filename %}
+                        <div class="mb-2">
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" style="width: 80px; height: 80px; object-fit: cover; border-radius: 6px;">
+                            <small class="text-muted d-block mt-1">Current image: {{ item.image_filename }}</small>
+                        </div>
+                        {% endif %}
+                        <input type="file" name="image" class="form-control" accept="image/*">
+                        <small class="text-muted">Leave blank to keep current image.</small>
+                    </div>
+                    <div class="col-md-6 d-flex align-items-end">
+                        <div class="form-check">
+                            <input type="checkbox" name="available" class="form-check-input" id="available" {% if item.available %}checked{% endif %}>
+                            <label class="form-check-label fw-bold" for="available">Available</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Update Menu Item</button>
+                    <a href="{{ url_for('manage_menu') }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const categorySelect = document.getElementById('category-select');
+    const drinkTypeField = document.getElementById('drink-type-field');
+
+    categorySelect.addEventListener('change', function() {
+        if (this.value === 'drink') {
+            drinkTypeField.style.display = 'block';
+        } else {
+            drinkTypeField.style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

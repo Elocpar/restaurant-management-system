@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Receipt History{% endblock %}
+{% block content %}
+<div class="container mt-4">
+    <h1 class="page-title">Receipt History</h1>
+    <p>Browse and filter all order receipts for record-keeping.</p>
+
+    <form method="GET" action="{{ url_for('receipts') }}" class="row g-2 mb-4 align-items-end">
+        {% if current_user.role == 'owner' %}
+        <div class="col-auto">
+            <label class="form-label">Branch</label>
+            <select name="branch" class="form-select">
+                <option value="all">All Branches</option>
+                {% for b in branches %}
+                    <option value="{{ b.branch_name }}" {% if filter_branch == b.branch_name %}selected{% endif %}>{{ b.branch_name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="col-auto">
+            <label class="form-label">Specific Date</label>
+            <input type="date" name="date" class="form-control" value="{{ filter_date or '' }}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Month</label>
+            <input type="month" name="month" class="form-control" value="{{ filter_month or '' }}">
+        </div>
+        <div class="col-auto">
+            <label class="form-label">Year</label>
+            <select name="year" class="form-select">
+                <option value="">All Years</option>
+                {% for y in years %}
+                    <option value="{{ y }}" {% if filter_year|string == y %}selected{% endif %}>{{ y }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-auto d-flex gap-2 align-items-end">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{{ url_for('receipts') }}" class="btn btn-secondary">Reset</a>
+        </div>
+    </form>
+
+    <div class="alert alert-secondary">
+        Showing <strong>{{ total_count }}</strong> orders —
+        Total Revenue: <strong>${{ "%.2f"|format(total_revenue) }}</strong>
+    </div>
+
+    <table class="table table-striped receipts-table">
+        <thead class="table-dark">
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Total</th>
+                <th>Branch</th>
+                <th>View</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if orders %}
+                {% for order in orders %}
+                <tr>
+                    <td>{{ order.id }}</td>
+                    <td>{{ order.customer_name }}</td>
+                    <td>{{ order.order_time.strftime('%m/%d/%Y') if order.order_time else '' }}</td>
+                    <td>{{ order.order_time.strftime('%I:%M %p') if order.order_time else '' }}</td>
+                    <td>{{ order.status }}</td>
+                    <td>${{ "%.2f"|format(order.total_price|float) }}</td>
+                    <td>{{ order.branch_rel.branch_name if order.branch_rel else 'N/A' }}</td>
+                    <td>
+                        <a href="{{ url_for('receipt', order_id=order.id) }}" class="btn btn-sm btn-outline-primary">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="8" class="text-center text-muted py-3">No orders found for the selected filter.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+
+    {% if has_more %}
+    <div class="d-flex justify-content-center mb-4" id="load-more-container">
+        <button class="btn btn-outline-secondary" id="load-more-btn"
+                data-page="{{ page + 1 }}"
+                data-branch="{{ filter_branch or 'all' }}"
+                data-date="{{ filter_date or '' }}"
+                data-month="{{ filter_month or '' }}"
+                data-year="{{ filter_year or '' }}">
+            Load More Orders
+        </button>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+document.getElementById('load-more-btn')?.addEventListener('click', function () {
+    const btn = this;
+    const nextPage = btn.dataset.page;
+    const branch = btn.dataset.branch;
+    const date = btn.dataset.date;
+    const month = btn.dataset.month;
+    const year = btn.dataset.year;
+
+    btn.disabled = true;
+    btn.textContent = 'Loading...';
+
+    const params = new URLSearchParams({ page: nextPage });
+    if (branch && branch !== 'all') params.append('branch', branch);
+    if (date) params.append('date', date);
+    if (month) params.append('month', month);
+    if (year) params.append('year', year);
+
+    fetch(`/store-receipts?${params.toString()}`)
+        .then(res => res.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+
+            const newRows = doc.querySelectorAll('.receipts-table tbody tr');
+            const tbody = document.querySelector('.receipts-table tbody');
+            newRows.forEach(row => tbody.appendChild(row));
+
+            const newBtn = doc.getElementById('load-more-btn');
+            if (newBtn) {
+                btn.dataset.page = newBtn.dataset.page;
+                btn.disabled = false;
+                btn.textContent = 'Load More Orders';
+            } else {
+                document.getElementById('load-more-container').remove();
+            }
+        });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,361 @@
+{% extends "base.html" %}
+
+{% block title %}Order Online - Class 520{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <h2 class="fw-bold mb-4 ms-3">Our Menu</h2>
+
+        <ul class="nav nav-pills nav-fill mb-4 border p-2 rounded bg-light shadow-sm" id="menuTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="ice-cream-tab" data-bs-toggle="tab" data-bs-target="#ice-cream" type="button" role="tab">Rolled Ice Cream</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="drinks-tab" data-bs-toggle="tab" data-bs-target="#drinks" type="button" role="tab">Drinks</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="desserts-tab" data-bs-toggle="tab" data-bs-target="#desserts" type="button" role="tab">Desserts</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="menuTabsContent">
+
+            <!-- ICE CREAM TAB -->
+            <div class="tab-pane fade show active" id="ice-cream" role="tabpanel">
+                <div class="row row-cols-1 row-cols-md-2 g-4">
+                    {% for item in ice_creams %}
+                    {% set is_unavailable = item.id in unavailable_ids %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative {% if is_unavailable %}opacity-50{% endif %}">
+                            {% if is_unavailable %}
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="z-index:1;">Out of Stock</span>
+                            {% endif %}
+                            {% if item.image_filename %}
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" class="d-block mx-auto mt-3" style="width: 250px; height: 250px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h3 class="card-title fw-bold fs-6">{{ item.name }}</h3>
+                                    <span class="badge bg-success">${{ "%.2f"|format(item.price) }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                {% if is_unavailable %}
+                                <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>Out of Stock</button>
+                                <button class="btn btn-outline-secondary btn-sm w-100 mt-2" disabled>Customize</button>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                                    <input type="hidden" name="item_name" value="{{ item.name }}">
+                                    <input type="hidden" name="item_price" value="{{ item.price }}">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 mt-2">Add to Cart</button>
+                                </form>
+                                <a href="{{ url_for('item_detail', menu_item_id=item.id) }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Customize</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- DRINKS TAB -->
+            <div class="tab-pane fade" id="drinks" role="tabpanel">
+
+                <!-- Yogurt Drinks -->
+                <h3 class="fw-bold mb-3">Yogurt Drinks</h3>
+                <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+                    {% for item in yogurt_drinks %}
+                    {% if item.image_filename %}
+                    {% set is_unavailable = item.id in unavailable_ids %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative {% if is_unavailable %}opacity-50{% endif %}">
+                            {% if is_unavailable %}
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="z-index:1;">Out of Stock</span>
+                            {% endif %}
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" class="d-block mx-auto mt-3" style="width: 250px; height: 250px; object-fit: cover;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h4 class="card-title fw-bold fs-6">{{ item.name }}</h4>
+                                    <span class="badge bg-success">${{ "%.2f"|format(item.price) }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                {% if is_unavailable %}
+                                <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>Out of Stock</button>
+                                <button class="btn btn-outline-secondary btn-sm w-100 mt-2" disabled>Customize</button>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                                    <input type="hidden" name="item_name" value="{{ item.name }}">
+                                    <input type="hidden" name="item_price" value="{{ item.price }}">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 mt-2">Add to Cart</button>
+                                </form>
+                                <a href="{{ url_for('item_detail', menu_item_id=item.id) }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Customize</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Milk Teas -->
+                <h3 class="fw-bold mb-3">Milk Tea</h3>
+                <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+                    {% for item in milk_teas %}
+                    {% if item.image_filename %}
+                    {% set is_unavailable = item.id in unavailable_ids %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative {% if is_unavailable %}opacity-50{% endif %}">
+                            {% if is_unavailable %}
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="z-index:1;">Out of Stock</span>
+                            {% endif %}
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" class="d-block mx-auto mt-3" style="width: 250px; height: 250px; object-fit: cover;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h4 class="card-title fw-bold fs-6">{{ item.name }}</h4>
+                                    <span class="badge bg-success">${{ "%.2f"|format(item.price) }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                {% if is_unavailable %}
+                                <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>Out of Stock</button>
+                                <button class="btn btn-outline-secondary btn-sm w-100 mt-2" disabled>Customize</button>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                                    <input type="hidden" name="item_name" value="{{ item.name }}">
+                                    <input type="hidden" name="item_price" value="{{ item.price }}">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 mt-2">Add to Cart</button>
+                                </form>
+                                <a href="{{ url_for('item_detail', menu_item_id=item.id) }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Customize</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Fruit Teas -->
+                <h3 class="fw-bold mb-3">Fruit Tea</h3>
+                <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+                    {% for item in fruit_teas %}
+                    {% if item.image_filename %}
+                    {% set is_unavailable = item.id in unavailable_ids %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative {% if is_unavailable %}opacity-50{% endif %}">
+                            {% if is_unavailable %}
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="z-index:1;">Out of Stock</span>
+                            {% endif %}
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" class="d-block mx-auto mt-3" style="width: 250px; height: 250px; object-fit: cover;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h4 class="card-title fw-bold fs-6">{{ item.name }}</h4>
+                                    <span class="badge bg-success">${{ "%.2f"|format(item.price) }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                {% if is_unavailable %}
+                                <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>Out of Stock</button>
+                                <button class="btn btn-outline-secondary btn-sm w-100 mt-2" disabled>Customize</button>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                                    <input type="hidden" name="item_name" value="{{ item.name }}">
+                                    <input type="hidden" name="item_price" value="{{ item.price }}">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 mt-2">Add to Cart</button>
+                                </form>
+                                <a href="{{ url_for('item_detail', menu_item_id=item.id) }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Customize</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+                <!-- Smoothies -->
+                <h3 class="fw-bold mb-3">Smoothies</h3>
+                <div class="row row-cols-1 row-cols-md-2 g-4 mb-4">
+                    {% for item in smoothies %}
+                    {% if item.image_filename %}
+                    {% set is_unavailable = item.id in unavailable_ids %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative {% if is_unavailable %}opacity-50{% endif %}">
+                            {% if is_unavailable %}
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="z-index:1;">Out of Stock</span>
+                            {% endif %}
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" class="d-block mx-auto mt-3" style="width: 250px; height: 250px; object-fit: cover;">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h4 class="card-title fw-bold fs-6">{{ item.name }}</h4>
+                                    <span class="badge bg-success">${{ "%.2f"|format(item.price) }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                {% if is_unavailable %}
+                                <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>Out of Stock</button>
+                                <button class="btn btn-outline-secondary btn-sm w-100 mt-2" disabled>Customize</button>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                                    <input type="hidden" name="item_name" value="{{ item.name }}">
+                                    <input type="hidden" name="item_price" value="{{ item.price }}">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 mt-2">Add to Cart</button>
+                                </form>
+                                <a href="{{ url_for('item_detail', menu_item_id=item.id) }}" class="btn btn-outline-secondary btn-sm w-100 mt-2">Customize</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <!-- DESSERTS TAB -->
+            <div class="tab-pane fade" id="desserts" role="tabpanel">
+                <div class="row row-cols-1 row-cols-md-2 g-4">
+                    {% for item in desserts %}
+                    {% set is_unavailable = item.id in unavailable_ids %}
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-0 position-relative {% if is_unavailable %}opacity-50{% endif %}">
+                            {% if is_unavailable %}
+                            <span class="badge bg-secondary position-absolute top-0 end-0 m-2" style="z-index:1;">Out of Stock</span>
+                            {% endif %}
+                            {% if item.image_filename %}
+                            <img src="{{ url_for('static', filename='images/' + item.image_filename) }}" alt="{{ item.name }}" class="d-block mx-auto mt-3" style="width: 250px; height: 250px; object-fit: cover;">
+                            {% endif %}
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between">
+                                    <h3 class="card-title fw-bold fs-6">{{ item.name }}</h3>
+                                    <span class="badge bg-success">${{ "%.2f"|format(item.price) }}</span>
+                                </div>
+                                <p class="card-text text-muted small">{{ item.description }}</p>
+                                {% if is_unavailable %}
+                                <button class="btn btn-secondary btn-sm w-100 mt-2" disabled>Out of Stock</button>
+                                {% else %}
+                                <form method="POST" action="{{ url_for('add_to_cart') }}">
+                                    <input type="hidden" name="item_name" value="{{ item.name }}">
+                                    <input type="hidden" name="item_price" value="{{ item.price }}">
+                                    <input type="hidden" name="item_id" value="{{ item.id }}">
+                                    <button type="submit" class="btn btn-primary btn-sm w-100 mt-2">Add to Cart</button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- CART SIDEBAR -->
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-3 mt-3">
+            <div class="card-body">
+                <h4 class="fw-bold mb-2">📍 Select Location</h4>
+                {% if location_locked %}
+                    <input type="text" class="form-control form-control-sm mb-2"
+                           value="{{ pickup_location }}" disabled>
+                    <small class="text-success fw-semibold">✓ Ordering from: {{ pickup_location }}</small>
+                {% else %}
+                    <form method="POST" action="{{ url_for('set_location') }}">
+                        <select name="pickup_location" class="form-select form-select-sm mb-2"
+                                onchange="this.form.submit()">
+                            <option value="" disabled {% if not pickup_location %}selected{% endif %}>Pick Location</option>
+                            {% for branch in branches %}
+                            <option value="{{ branch.branch_name }}"
+                                {% if pickup_location == branch.branch_name %}selected{% endif %}>
+                                {{ branch.branch_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                    {% if pickup_location %}
+                        <small class="text-success fw-semibold">✓ Ordering from: {{ pickup_location }}</small>
+                    {% else %}
+                        <small class="text-danger">A location is required to checkout.</small>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow-sm sticky-top" style="top: 90px;">
+            <div class="card-body">
+                <h4 class="fw-bold border-bottom pb-2">Your Cart</h4>
+                {% if session['cart'] %}
+                    <ul class="list-group list-group-flush mb-3">
+                        {% for item in session['cart'] %}
+                        <li class="list-group-item px-0">
+                            <p class="mb-0 fw-bold small">{{ item.name }}</p>
+                            {% if item.waffle_bowl %}
+                                <small class="text-muted d-block">+ Waffle Bowl</small>
+                            {% endif %}
+                            {% if item.toppings and item.toppings | length > 0 %}
+                                <small class="text-muted d-block">Toppings: {{ item.toppings | join(', ') }}</small>
+                            {% endif %}
+                            {% if item.extra_toppings and item.extra_toppings | length > 0 %}
+                                <small class="text-muted d-block">Extra: {{ item.extra_toppings | join(', ') }}</small>
+                            {% endif %}
+                            {% if item.drizzle %}
+                                <small class="text-muted d-block">Drizzle: {{ item.drizzle }}</small>
+                            {% endif %}
+                            {% if item.split %}
+                                <small class="text-muted d-block">+ Split between two cups</small>
+                            {% endif %}
+                            {% if item.special_instructions %}
+                                <small class="text-muted d-block">Note: {{ item.special_instructions }}</small>
+                            {% endif %}
+                            {% if item.drink_toppings and item.drink_toppings | length > 0 %}
+                                <small class="text-muted d-block">Add-ons: {{ item.drink_toppings | join(', ') }}</small>
+                            {% endif %}
+                            <div class="d-flex justify-content-between align-items-center mt-1">
+                                <small class="text-muted">${{ "%.2f"|format(item.price|float) }} each</small>
+                                <div class="d-flex align-items-center gap-1">
+                                    <form method="POST" action="{{ url_for('update_cart_quantity', index=loop.index0) }}">
+                                        <input type="hidden" name="action" value="decrease">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary border-0 px-2">−</button>
+                                    </form>
+                                    <span class="fw-bold small">{{ item.get('quantity', 1) }}</span>
+                                    <form method="POST" action="{{ url_for('update_cart_quantity', index=loop.index0) }}">
+                                        <input type="hidden" name="action" value="increase">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary border-0 px-2">+</button>
+                                    </form>
+                                    {% if item.item_id %}
+                                    <form method="POST" action="{{ url_for('edit_cart_item', index=loop.index0) }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary border-0">✎</button>
+                                    </form>
+                                    {% endif %}
+                                    <form method="POST" action="{{ url_for('remove_from_cart', index=loop.index0) }}">
+                                        <button type="submit" class="btn btn-sm text-danger border-0">✕</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    <div class="border-top pt-2">
+                        <div class="d-flex justify-content-between small">
+                            <span>Subtotal</span>
+                            <span>${{ "%.2f"|format(subtotal|float) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small">
+                            <span>Tax (6%)</span>
+                            <span>${{ "%.2f"|format(tax|float) }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between fw-bold fs-5 mt-2">
+                            <span>Total</span>
+                            <span>${{ "%.2f"|format(total|float) }}</span>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('checkout') }}" class="btn btn-success w-100 mt-3 shadow-sm">Proceed to Checkout</a>
+                {% else %}
+                    <p class="txext-muted text-center py-4">Your cart is empty.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

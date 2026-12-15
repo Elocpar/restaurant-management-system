@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Waste Log - Class 520{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+
+        <!-- Page Header -->
+        <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='images/LOGO_520.png') }}" alt="Class 520 Logo" style="height: 80px;">
+            <h1 class="page-title mt-3">Waste Log</h1>
+            <p class="text-muted">Record any product waste for inventory and management reporting.</p>
+        </div>
+
+        <!-- Confirmation Message -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert alert-{{ 'danger' if category == 'danger' else 'success' }} alert-dismissible fade show text-center" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+              </div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        {% if role == 'owner' %}
+        <div class="card shadow-sm border-0 p-3 mb-4">
+            <form method="GET" action="{{ url_for('waste_log') }}" class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold mb-1">Viewing Branch</label>
+                    <select class="form-select" name="branch_id" onchange="this.form.submit()">
+                        {% for b in branches %}
+                        <option value="{{ b.branch_id }}" {% if b.branch_id == selected_branch.branch_id %}selected{% endif %}>
+                            {{ b.branch_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <small class="text-muted">Ingredients below are loaded for the selected branch.</small>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+        <!-- Waste Log Form -->
+        <div class="card shadow-sm border-0 p-4 mb-5">
+            <form method="POST" action="{{ url_for('waste_log') }}">
+                <input type="hidden" name="branch_id" value="{{ selected_branch.branch_id }}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="ingredient_id" class="form-label fw-bold">Ingredient</label>
+                        <select class="form-select" id="ingredient_id" name="ingredient_id" required
+                                onchange="updateUnit(this)">
+                            <option value="" disabled selected>Select an ingredient...</option>
+                            {% for ing in ingredient_list %}
+                            <option value="{{ ing.ingredient_id }}" data-unit="{{ ing.unit }}">
+                                {{ ing.ingredient_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% if not ingredient_list %}
+                        <small class="text-danger">No ingredients found for this branch. Add ingredients via Inventory first.</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3">
+                        <label for="quantity" class="form-label fw-bold">Quantity Wasted</label>
+                        <input type="number" class="form-control" id="quantity" name="quantity" min="1" placeholder="e.g. 3" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Unit</label>
+                        <input type="text" class="form-control bg-light" id="unit_display"
+                               placeholder="Select ingredient first" readonly>
+                        <small class="text-muted">Fixed to the unit set in Inventory.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="reason" class="form-label fw-bold">Reason for Waste</label>
+                        <select class="form-select" id="reason" name="reason" required>
+                            <option value="" disabled selected>Select a reason...</option>
+                            <option>Spoiled</option>
+                            <option>Damaged</option>
+                            <option>Expired</option>
+                            <option>Preparation Error</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="waste_date" class="form-label fw-bold">Date</label>
+                        <input type="date" class="form-control" id="waste_date" name="waste_date" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Branch Location</label>
+                        <input type="text" class="form-control bg-light" value="{{ selected_branch.branch_name }}" readonly>
+                        {% if role in ['employee', 'manager'] %}
+                        <small class="text-muted">Auto-filled based on your assigned location.</small>
+                        {% endif %}
+                    </div>
+                    <div class="col-12">
+                        <label for="comments" class="form-label fw-bold">Additional Comments <span class="text-muted fw-normal">(optional)</span></label>
+                        <textarea class="form-control" id="comments" name="comments" rows="3" placeholder="Any additional details..."></textarea>
+                    </div>
+                </div>
+                <div class="d-grid mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">Submit Waste Entry</button>
+                </div>
+            </form>
+        </div>
+
+        <h2 class="fw-bold mb-3">Waste Log History</h2>
+
+        <table class="table table-bordered">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Ingredient</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>Reason</th>
+                    <th>Date</th>
+                    <th>Branch</th>
+                    <th>Comments</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if entries %}
+                    {% for entry in entries %}
+                    <tr>
+                        <td>{{ entry.id }}</td>
+                        <td>{{ entry.ingredient_rel.ingredient_name }}</td>
+                        <td>{{ entry.quantity }}</td>
+                        <td>{{ entry.ingredient_rel.unit }}</td>
+                        <td>{{ entry.reason }}</td>
+                        <td>{{ entry.waste_date.strftime('%m/%d/%Y') }}</td>
+                        <td>{{ entry.branch_rel.branch_name }}</td>
+                        <td>{{ entry.comments or '-' }}</td>
+                        <td>
+                            <div class="d-flex gap-2">
+                                {% if role == 'owner' or entry.branch_id == current_user.branch_id %}
+                                    <a href="{{ url_for('edit_waste', id=entry.id) }}"
+                                       class="btn btn-sm btn-outline-primary">Edit</a>
+                                    {% if role in ['manager', 'owner'] %}
+                                    <form method="POST" action="{{ url_for('delete_waste', id=entry.id) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Are you sure you want to delete this entry?');">
+                                            Delete
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                {% else %}
+                                    <button type="button" class="btn btn-sm btn-outline-primary"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#wasteViewModal{{ entry.id }}">
+                                        View
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center">No waste entries recorded yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Modals outside the table -->
+        {% for entry in entries %}
+        <div class="modal fade" id="wasteViewModal{{ entry.id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h2 class="modal-title fs-5">Waste Entry #{{ entry.id }}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p><strong>Ingredient:</strong> {{ entry.ingredient_rel.ingredient_name }}</p>
+                        <p><strong>Quantity:</strong> {{ entry.quantity }} {{ entry.ingredient_rel.unit }}</p>
+                        <p><strong>Reason:</strong> {{ entry.reason }}</p>
+                        <p><strong>Date:</strong> {{ entry.waste_date.strftime('%m/%d/%Y') }}</p>
+                        <p><strong>Branch:</strong> {{ entry.branch_rel.branch_name }}</p>
+                        <p><strong>Comments:</strong> {{ entry.comments or '-' }}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+<script>
+    function updateUnit(selectEl) {
+        const selected = selectEl.options[selectEl.selectedIndex];
+        const unit = selected.getAttribute('data-unit') || '';
+        document.getElementById('unit_display').value = unit;
+    }
+</script>
+
+{% endblock %}
